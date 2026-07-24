@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../main.dart';
 import 'user_account.dart';
 import 'user_repository.dart';
@@ -71,10 +72,15 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
             TextField(
               controller: phoneCtrl,
               decoration: const InputDecoration(labelText: 'Phone Number'),
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter
+                    .digitsOnly, // Blocks pasted characters
+              ],
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<UserRole>(
-              value: selectedRole,
+              initialValue: selectedRole,
               items: UserRole.values.map((role) {
                 return DropdownMenuItem(
                   value: role,
@@ -93,15 +99,39 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              if (nameCtrl.text.isNotEmpty && phoneCtrl.text.isNotEmpty) {
-                await _userRepo.addUser(
-                  name: nameCtrl.text,
-                  phone: phoneCtrl.text,
-                  role: selectedRole,
+              final name = nameCtrl.text.trim();
+              final phone = phoneCtrl.text.trim();
+
+              if (name.isEmpty || phone.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please fill in all fields.'),
+                    backgroundColor: Colors.red,
+                  ),
                 );
-                if (mounted) Navigator.pop(context);
-                _loadUsers();
+                return;
               }
+
+              // 2. Enforce minimum length for standard phone numbers (11 digits)
+              if (phone.length < 11) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Please enter a valid 11-digit phone number.',
+                    ),
+                  ),
+                );
+                return; // Stop execution
+              }
+
+              await _userRepo.addUser(
+                name: name,
+                phone: phone,
+                role: selectedRole,
+              );
+
+              if (mounted) Navigator.pop(context);
+              _loadUsers();
             },
             child: const Text('Save User'),
           ),
