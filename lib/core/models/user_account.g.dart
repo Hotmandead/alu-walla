@@ -151,11 +151,13 @@ const _UserAccountroleEnumValueMap = {
   'admin': 0,
   'distributor': 1,
   'stall': 2,
+  'farmer': 3,
 };
 const _UserAccountroleValueEnumMap = {
   0: UserRole.admin,
   1: UserRole.distributor,
   2: UserRole.stall,
+  3: UserRole.farmer,
 };
 const _UserAccountstatusEnumValueMap = {
   'active': 0,

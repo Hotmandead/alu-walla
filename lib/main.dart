@@ -1,4 +1,5 @@
 import 'package:alu_walla/core/models/action_log.dart';
+import 'package:alu_walla/core/models/farm.dart';
 import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/features/admin_dashboard/admin_dashboard_screen.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,8 @@ Future<void> main() async {
     [
       ActionLogSchema,
       UserAccountSchema,
-    ], // We will add our local schemas here shortly
+      FarmSchema,
+    ],
     directory: dir.path,
   );
 

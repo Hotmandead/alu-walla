@@ -11,6 +11,10 @@ class UserRepository {
     return await isar.userAccounts.where().findAll();
   }
 
+  Future<UserAccount?> findByPhone(String phone) async {
+    return isar.userAccounts.getByPhone(phone);
+  }
+
   Future<void> addUser({
     required String name,
     required String phone,
@@ -18,6 +22,13 @@ class UserRepository {
     required String adminPerformingAction,
     String? stallId,
   }) async {
+    final existing = await findByPhone(phone);
+    if (existing != null) {
+      throw ArgumentError(
+        'Phone number already registered to ${existing.name} (${existing.role.name}).',
+      );
+    }
+
     final newUser = UserAccount()
       ..name = name
       ..phone = phone

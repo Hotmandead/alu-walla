@@ -124,15 +124,26 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
                 return; // Stop execution
               }
 
-              await _userRepo.addUser(
-                name: name,
-                phone: phone,
-                role: selectedRole,
-                adminPerformingAction: 'SuperAdmin',
-              );
+              try {
+                await _userRepo.addUser(
+                  name: name,
+                  phone: phone,
+                  role: selectedRole,
+                  adminPerformingAction: 'SuperAdmin',
+                );
 
-              if (mounted) Navigator.pop(context);
-              _loadUsers();
+                if (context.mounted) Navigator.pop(context);
+                _loadUsers();
+              } on ArgumentError catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(e.message ?? 'Could not save user.'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
             },
             child: const Text('Save User'),
           ),
@@ -170,11 +181,12 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
                           ? Colors.indigo.shade100
                           : Colors.red.shade100,
                       child: Icon(
-                        user.role == UserRole.admin
-                            ? Icons.shield
-                            : user.role == UserRole.distributor
-                            ? Icons.local_shipping
-                            : Icons.storefront,
+                        switch (user.role) {
+                          UserRole.admin => Icons.shield,
+                          UserRole.distributor => Icons.local_shipping,
+                          UserRole.farmer => Icons.agriculture,
+                          UserRole.stall => Icons.storefront,
+                        },
                         color: isActive ? Colors.indigo : Colors.red,
                       ),
                     ),

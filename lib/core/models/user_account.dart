@@ -2,7 +2,7 @@ import 'package:isar/isar.dart';
 
 part 'user_account.g.dart';
 
-enum UserRole { admin, distributor, stall }
+enum UserRole { admin, distributor, stall, farmer }
 
 enum UserStatus { active, blocked }
 
