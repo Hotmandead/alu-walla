@@ -1,5 +1,5 @@
-import 'package:alu_walla/features/account_governance/user_account.dart';
-import 'package:alu_walla/features/admin_dashboard/action_log.dart';
+import 'package:alu_walla/core/models/action_log.dart';
+import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/features/admin_dashboard/admin_dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

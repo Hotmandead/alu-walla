@@ -1,4 +1,7 @@
 import 'package:alu_walla/features/account_governance/account_governance_screen.dart';
+import 'package:alu_walla/features/central_distribution/central_distribution_screen.dart';
+import 'package:alu_walla/features/farm_procurement/farm_procurement_screen.dart';
+import 'package:alu_walla/features/stall_pos/stall_pos_screen.dart';
 import 'package:flutter/material.dart';
 import 'action_logs_screen.dart';
 
@@ -62,6 +65,15 @@ class AdminDashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            const Text(
+              'Operational Tiers',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 12),
 
             // Grid of Admin Features based on SRS Requirements
             Expanded(
@@ -87,12 +99,45 @@ class AdminDashboardScreen extends StatelessWidget {
                   ),
                   _buildModuleCard(
                     context,
-                    title: 'Farm Register',
+                    title: 'Farm Procurement',
                     icon: Icons.agriculture,
                     color: Colors.teal,
                     onTap: () {
-                      // TODO: Navigate to Farm Procurement Screen
-                      _showPendingSnackBar(context, 'Farm Procurement Module');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FarmProcurementScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildModuleCard(
+                    context,
+                    title: 'Distribution Center',
+                    icon: Icons.local_shipping,
+                    color: Colors.blue,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const CentralDistributionScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildModuleCard(
+                    context,
+                    title: 'Stall POS',
+                    icon: Icons.storefront,
+                    color: Colors.orange,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const StallPosScreen(),
+                        ),
+                      );
                     },
                   ),
                   _buildModuleCard(

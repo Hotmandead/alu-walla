@@ -13,7 +13,7 @@ class UserAccount {
   late String name;
 
   @Index(unique: true)
-  late String phone; // Using phone number as the unique login ID
+  late String phone;
 
   @enumerated
   late UserRole role;
@@ -21,5 +21,5 @@ class UserAccount {
   @enumerated
   late UserStatus status;
 
-  String? assignedStallId; // Optional: Only used if the role is 'stall'
+  String? assignedStallId;
 }

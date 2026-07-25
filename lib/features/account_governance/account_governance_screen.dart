@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../main.dart';
-import 'user_account.dart';
-import 'user_repository.dart';
+import 'package:alu_walla/core/models/user_account.dart';
+import 'package:alu_walla/core/repositories/user_repository.dart';
 
 class AccountGovernanceScreen extends StatefulWidget {
   const AccountGovernanceScreen({super.key});
@@ -128,6 +128,7 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
                 name: name,
                 phone: phone,
                 role: selectedRole,
+                adminPerformingAction: 'SuperAdmin',
               );
 
               if (mounted) Navigator.pop(context);

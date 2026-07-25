@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../main.dart';
-import 'action_log.dart';
-import 'admin_repository.dart';
+import 'package:alu_walla/core/models/action_log.dart';
+import 'package:alu_walla/core/repositories/admin_repository.dart';
 
 class ActionLogsScreen extends StatelessWidget {
   const ActionLogsScreen({super.key});
