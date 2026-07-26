@@ -1,11 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:alu_walla/core/models/action_log.dart';
 import 'package:alu_walla/core/models/farm.dart';
 import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/features/admin_dashboard/admin_dashboard_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:isar/isar.dart';
-import 'package:path_provider/path_provider.dart';
 
 late Isar isar;
 
@@ -20,14 +21,11 @@ Future<void> main() async {
 
   // 2. Initialize Isar Local Database
   final dir = await getApplicationDocumentsDirectory();
-  isar = await Isar.open(
-    [
-      ActionLogSchema,
-      UserAccountSchema,
-      FarmSchema,
-    ],
-    directory: dir.path,
-  );
+  isar = await Isar.open([
+    ActionLogSchema,
+    UserAccountSchema,
+    FarmSchema,
+  ], directory: dir.path);
 
   runApp(const AluWallaApp());
 }
