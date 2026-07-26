@@ -19,8 +19,9 @@ class FarmProcurementScreen extends StatelessWidget {
         child: ListView(
           children: [
             _ModuleCard(
-              title: 'Farmer Registry',
-              subtitle: 'Register farmers who supply produce to the system.',
+              title: 'Farmer verification',
+              subtitle:
+                  'Review signups. Activate pending farmers or block active ones.',
               icon: Icons.person_outline,
               onTap: () {
                 Navigator.push(

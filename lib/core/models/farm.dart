@@ -12,6 +12,9 @@ enum CropType {
   other,
 }
 
+/// Admin review state for farmer-submitted farms (and later crops/yields).
+enum ApprovalStatus { pending, approved, declined }
+
 @collection
 class Farm {
   Id id = Isar.autoIncrement;
@@ -30,5 +33,15 @@ class Farm {
 
   late DateTime registeredAt;
 
+  /// Farmer submit → pending; admin approve/decline.
+  @enumerated
+  @Index()
+  ApprovalStatus approvalStatus = ApprovalStatus.pending;
+
+  DateTime? reviewedAt;
+
+  String? reviewNotes;
+
+  /// Operational flag after approval (admin can still deactivate).
   bool isActive = true;
 }

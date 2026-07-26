@@ -1,10 +1,12 @@
+import 'package:alu_walla/core/models/user_account.dart';
+import 'package:alu_walla/core/repositories/farm_repository.dart';
+import 'package:alu_walla/core/repositories/user_repository.dart';
+import 'package:alu_walla/core/session/app_session.dart';
+import 'package:alu_walla/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import '../../main.dart';
-import '../../core/models/user_account.dart';
-import '../../core/repositories/farm_repository.dart';
-
+/// Admin review queue: verify pending farmers, activate / deactivate.
+/// Farmers sign up themselves — no "Add Farmer" here.
 class FarmerRegistryScreen extends StatefulWidget {
   const FarmerRegistryScreen({super.key});
 
@@ -14,86 +16,72 @@ class FarmerRegistryScreen extends StatefulWidget {
 
 class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
   late final FarmRepository _farmRepo;
+  late final UserRepository _userRepo;
   List<UserAccount> _farmers = [];
   bool _isLoading = true;
+
+  String get _adminName => AppSession.currentUser?.name ?? 'Admin';
 
   @override
   void initState() {
     super.initState();
     _farmRepo = FarmRepository(isar);
+    _userRepo = UserRepository(isar);
     _loadFarmers();
   }
 
   Future<void> _loadFarmers() async {
     setState(() => _isLoading = true);
     final farmers = await _farmRepo.getAllFarmers();
+    // Pending first so verification is easy to spot.
+    farmers.sort((a, b) {
+      final rank = _statusRank(a.status).compareTo(_statusRank(b.status));
+      if (rank != 0) return rank;
+      return a.name.compareTo(b.name);
+    });
+    if (!mounted) return;
     setState(() {
       _farmers = farmers;
       _isLoading = false;
     });
   }
 
-  void _showAddFarmerDialog() {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
+  int _statusRank(UserStatus status) {
+    return switch (status) {
+      UserStatus.pending => 0,
+      UserStatus.active => 1,
+      UserStatus.blocked => 2,
+    };
+  }
 
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Register Farmer'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Full Name'),
-            ),
-            TextField(
-              controller: phoneCtrl,
-              decoration: const InputDecoration(labelText: 'Phone Number'),
-              keyboardType: TextInputType.phone,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final name = nameCtrl.text.trim();
-              final phone = phoneCtrl.text.trim();
+  Future<void> _activate(UserAccount farmer) async {
+    try {
+      await _userRepo.activateFarmer(
+        farmerId: farmer.id,
+        adminPerformingAction: _adminName,
+      );
+      if (!mounted) return;
+      _showMessage('${farmer.name} is now active.');
+      await _loadFarmers();
+    } on ArgumentError catch (e) {
+      if (!mounted) return;
+      _showMessage(e.message ?? 'Could not activate farmer.', isError: true);
+    }
+  }
 
-              if (name.isEmpty || phone.isEmpty) {
-                _showMessage('Please fill in all fields.', isError: true);
-                return;
-              }
-              if (phone.length < 11) {
-                _showMessage('Enter a valid 11-digit phone number.');
-                return;
-              }
-
-              try {
-                await _farmRepo.addFarmer(
-                  name: name,
-                  phone: phone,
-                  adminPerformingAction: 'SuperAdmin',
-                );
-
-                if (context.mounted) Navigator.pop(context);
-                _loadFarmers();
-              } on ArgumentError catch (e) {
-                _showMessage(e.message ?? 'Could not register farmer.',
-                    isError: true);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
+  Future<void> _deactivate(UserAccount farmer) async {
+    try {
+      await _userRepo.deactivateFarmer(
+        farmerId: farmer.id,
+        adminPerformingAction: _adminName,
+      );
+      if (!mounted) return;
+      _showMessage('${farmer.name} has been blocked.');
+      await _loadFarmers();
+    } on ArgumentError catch (e) {
+      if (!mounted) return;
+      _showMessage(e.message ?? 'Could not deactivate farmer.', isError: true);
+    }
   }
 
   void _showMessage(String text, {bool isError = false}) {
@@ -105,56 +93,76 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
     );
   }
 
+  Color _statusColor(UserStatus status) {
+    return switch (status) {
+      UserStatus.pending => Colors.orange,
+      UserStatus.active => Colors.green,
+      UserStatus.blocked => Colors.red,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Farmer Registry'),
+        title: const Text('Farmer verification'),
         backgroundColor: Colors.teal,
         foregroundColor: Colors.white,
       ),
+      backgroundColor: Colors.grey.shade100,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _farmers.isEmpty
-          ? const Center(child: Text('No farmers registered yet.'))
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: _farmers.length,
-              itemBuilder: (context, index) {
-                final farmer = _farmers[index];
-                final isActive = farmer.status == UserStatus.active;
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.teal.shade100,
-                      child: Icon(
-                        Icons.agriculture,
-                        color: isActive ? Colors.teal : Colors.grey,
+              ? const Center(
+                  child: Text('No farmer signups yet.'),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: _farmers.length,
+                  itemBuilder: (context, index) {
+                    final farmer = _farmers[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                    ),
-                    title: Text(
-                      farmer.name,
-                      style: TextStyle(
-                        color: isActive ? Colors.black : Colors.grey,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: _statusColor(farmer.status)
+                              .withValues(alpha: 0.15),
+                          child: Icon(
+                            Icons.agriculture,
+                            color: _statusColor(farmer.status),
+                          ),
+                        ),
+                        title: Text(farmer.name),
+                        subtitle: Text(
+                          '${farmer.phone} • ${farmer.status.name}',
+                        ),
+                        trailing: switch (farmer.status) {
+                          UserStatus.pending => FilledButton(
+                              onPressed: () => _activate(farmer),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.teal,
+                              ),
+                              child: const Text('Activate'),
+                            ),
+                          UserStatus.active => TextButton(
+                              onPressed: () => _deactivate(farmer),
+                              child: const Text(
+                                'Block',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
+                          UserStatus.blocked => TextButton(
+                              onPressed: () => _activate(farmer),
+                              child: const Text('Restore'),
+                            ),
+                        },
                       ),
-                    ),
-                    subtitle: Text('${farmer.phone} • ${farmer.status.name}'),
-                  ),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddFarmerDialog,
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.person_add),
-        label: const Text('Add Farmer'),
-      ),
+                    );
+                  },
+                ),
     );
   }
 }
