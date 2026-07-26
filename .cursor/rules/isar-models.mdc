@@ -1,0 +1,46 @@
+---
+description: Isar model and code generation conventions
+globs: "lib/core/models/**/*.dart"
+alwaysApply: false
+---
+
+# Isar models
+
+## Pattern
+
+```dart
+import 'package:isar/isar.dart';
+
+part 'farm.g.dart';
+
+@collection
+class Farm {
+  Id id = Isar.autoIncrement;
+  late String name;
+  @Index()
+  late int farmerId;
+  @enumerated
+  List<CropType> crops = [];
+}
+```
+
+## Rules
+
+- Every collection needs `part '<file>.g.dart';` and `@collection`
+- Use `Id id = Isar.autoIncrement` unless a custom id is required
+- Mark enums with `@enumerated`
+- Unique fields: `@Index(unique: true)` (e.g. `UserAccount.phone`)
+- Query indexes: `@Index()` on foreign keys / frequent filters
+- Register new schemas in `Isar.open([...])` inside `lib/main.dart`
+
+## Codegen
+
+After model changes:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Never edit `*.g.dart` manually.
+---
+

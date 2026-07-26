@@ -1,0 +1,44 @@
+---
+description: Repository and audit-log patterns
+globs: "lib/core/repositories/**/*.dart"
+alwaysApply: false
+---
+
+# Repositories
+
+Inject `Isar` via constructor. Screens use the global `isar` from `main.dart`:
+
+```dart
+class FarmRepository {
+  final Isar isar;
+  FarmRepository(this.isar);
+}
+```
+
+## Writes
+
+- All mutations inside `isar.writeTxn(() async { ... })`
+- Validate inputs early; throw `ArgumentError` with a user-facing message
+- Mutating admin actions must write an `ActionLog` in the same transaction
+
+```dart
+final auditLog = ActionLog()
+  ..adminName = adminPerformingAction
+  ..actionType = 'FARM_REGISTERED'  // SCREAMING_SNAKE
+  ..notes = 'Human-readable detail'
+  ..timestamp = DateTime.now();
+```
+
+## Reads
+
+- Use Isar filters/queries (`filter()`, `where()`, indexes)
+- Role-scoped helpers (e.g. farmers only) belong in the repository, not the UI
+
+## Scope
+
+- `UserRepository` — accounts / governance
+- `FarmRepository` — farmers + farms
+- `AdminRepository` — action logs / admin reads
+- Add a new repository only when a new domain needs shared access
+---
+
