@@ -1,17 +1,35 @@
-# alu_walla
+# ALU WALLA — Operations System & Mobile App
 
-A new Flutter project.
+> **Document Version:** 1.0.0  
+> **Target Network:** 100 Stalls + 1 Central DC  
+> **Tech Stack:** Flutter 3.x (Dart), Offline-First Architecture  
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 1. Executive Summary & Objective
 
-A few resources to get you started if this is your first Flutter project:
+**Alu Walla** is a rapidly growing fast-food enterprise operating a network of 100 micro-stalls specializing in straight-cut fried chips. To eliminate inventory leakage, track shrinkage during food preparation, and optimize supply chain distribution, we require a multi-role cross-platform mobile application developed in Flutter.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The system connects three distinct operational tiers: 
+1. Farm Procurement
+2. Centralized Processing & Distribution Center (DC)
+3. 100 Street-level Stalls
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Core Development Goal
+Create an offline-first, highly responsive Flutter mobile app with role-based access control (RBAC) that tracks precise potato yields ($g/kg$), oil usage metrics, and daily stall-level reconciliation.
+
+---
+
+## 2. High-Level Operations Workflow
+
+```text
+[ Farm Procurement ] 
+       │
+       ▼
+[ DC Inward: Raw Weight (g/kg) ] ──► (Wash & Cut Process) ──► [ DC Outward: Cut Weight (g/kg) ]
+                                                                        │
+                                                               (Calculates Loss %)
+                                                                        ▼
+[ Stall Demand Board ] ◄── [ Stall Received Stock ] ◄── [ POS Sales (Grams deducted) ] 
+                                                                        │
+                                                        [ EOD Cash & Oil Audit ]
