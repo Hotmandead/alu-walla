@@ -4,7 +4,13 @@ part 'user_account.g.dart';
 
 enum UserRole { admin, distributor, stall, farmer }
 
-enum UserStatus { active, blocked }
+/// Lifecycle for login access.
+/// - [active]: can use the app
+/// - [blocked]: denied access
+/// - [pending]: signed up, waiting for admin verification (farmers)
+///
+/// Keep [pending] last so existing Isar ordinals for active/blocked stay valid.
+enum UserStatus { active, blocked, pending }
 
 @collection
 class UserAccount {

@@ -6,7 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:alu_walla/core/models/action_log.dart';
 import 'package:alu_walla/core/models/farm.dart';
 import 'package:alu_walla/core/models/user_account.dart';
-import 'package:alu_walla/features/admin_dashboard/admin_dashboard_screen.dart';
+import 'package:alu_walla/core/repositories/user_repository.dart';
+import 'package:alu_walla/features/auth/login_screen.dart';
 
 late Isar isar;
 
@@ -27,6 +28,9 @@ Future<void> main() async {
     FarmSchema,
   ], directory: dir.path);
 
+  // 3. Dev seed so admin dashboard stays reachable during the auth stub
+  await UserRepository(isar).seedDemoAdminIfNeeded();
+
   runApp(const AluWallaApp());
 }
 
@@ -41,7 +45,7 @@ class AluWallaApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
         useMaterial3: true,
       ),
-      home: const AdminDashboardScreen(),
+      home: const LoginScreen(),
     );
   }
 }

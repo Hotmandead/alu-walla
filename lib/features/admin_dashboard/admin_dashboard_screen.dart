@@ -1,3 +1,4 @@
+import 'package:alu_walla/features/auth/role_home.dart';
 import 'package:flutter/material.dart';
 import 'widgets/admin_modules_section.dart';
 import 'widgets/admin_overview_section.dart';
@@ -16,6 +17,13 @@ class AdminDashboardScreen extends StatelessWidget {
         backgroundColor: Colors.deepOrange,
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => RoleHome.logout(context),
+          ),
+        ],
       ),
       body: Container(
         color: Colors.grey.shade100,
