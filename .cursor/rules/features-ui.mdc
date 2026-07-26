@@ -1,51 +1,21 @@
 ---
-description: Feature screen structure and UI patterns
-globs: "lib/features/**/*.dart"
+description: Feature screen UI, wiring, and Flutter conventions
+globs: lib/features/**/*.dart
 alwaysApply: false
 ---
 
 # Feature screens
 
-## Structure
+- One folder per module; `foo_screen.dart` → `FooScreen`; private helpers `_InfoCard` / `_buildKpiCard`
+- Prefer `const`; match nearby imports; `StatelessWidget` unless state needed
+- Dispose controllers; after `await`, `if (!mounted) return;`
+- Navigation: `Navigator.push` + `MaterialPageRoute`
+- Split `build` over ~50 lines into separate `StatelessWidget`s
+- Theme: deepOrange AppBar, white fg, `Colors.grey.shade100` bg; dense ops UI
 
-One feature folder per module:
+## Data / forms
 
-```
-lib/features/<module>/
-  <module>_screen.dart
-  related_screen.dart   # optional siblings
-```
-
-Examples: `farm_procurement/`, `admin_dashboard/`, `account_governance/`.
-
-## Data wiring
-
-```dart
-late final FarmRepository _farmRepo;
-
-@override
-void initState() {
-  super.initState();
-  _farmRepo = FarmRepository(isar);
-  _loadData();
-}
-```
-
-- Import global `isar` from `../../main.dart` (or package import)
-- Keep list state + `_isLoading` in the screen state
-- Reload after successful writes (`_loadData()`)
-
-## Forms / dialogs
-
-- Prefer `showDialog` + `AlertDialog` + `StatefulBuilder` for inline forms
-- Pass `adminPerformingAction` into repository mutators (placeholder name OK until auth lands)
-- Surface repository `ArgumentError` messages via SnackBar / dialog
-
-## New modules
-
-1. Add folder under `lib/features/`
-2. Create `*_screen.dart` with Scaffold + AppBar
-3. Wire entry from `AdminDashboardScreen` (or parent hub)
-4. Put persistence in `core/repositories/`, not in the widget tree
----
-
+- `Repository(isar)` in `initState`; keep list + `_isLoading`; `_loadData()` after writes
+- Dialogs: `showDialog` + `AlertDialog` + `StatefulBuilder`
+- Pass `adminPerformingAction`; show repo `ArgumentError` via SnackBar/dialog
+- New module: Scaffold + AppBar; wire from `AdminDashboardScreen`; persistence in `core/repositories/`

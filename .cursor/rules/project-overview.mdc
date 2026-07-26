@@ -42,7 +42,6 @@ lib/
 
 - Prefer existing feature folders over new top-level packages
 - Keep UI in `features/`, data logic in `core/repositories/`
-- Do not edit `*.g.dart` by hand — regenerate with build_runner
 - Do not invent a state-management framework; match current `StatefulWidget` + repository pattern
 - Never commit real Supabase keys; leave placeholders unless the user provides values
 ---
