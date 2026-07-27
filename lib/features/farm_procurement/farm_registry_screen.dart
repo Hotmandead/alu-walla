@@ -4,6 +4,7 @@ import '../../main.dart';
 import '../../core/models/farm.dart';
 import '../../core/models/user_account.dart';
 import '../../core/repositories/farm_repository.dart';
+import '../../core/session/app_session.dart';
 
 class FarmRegistryScreen extends StatefulWidget {
   const FarmRegistryScreen({super.key});
@@ -17,6 +18,8 @@ class _FarmRegistryScreenState extends State<FarmRegistryScreen> {
   List<Farm> _farms = [];
   Map<int, UserAccount> _farmerLookup = {};
   bool _isLoading = true;
+
+  String get _actorName => AppSession.currentUser?.name ?? 'Unknown';
 
   @override
   void initState() {
@@ -128,7 +131,7 @@ class _FarmRegistryScreenState extends State<FarmRegistryScreen> {
                     name: nameCtrl.text,
                     location: locationCtrl.text,
                     crops: selectedCrops.toList(),
-                    adminPerformingAction: 'SuperAdmin',
+                    actorPerformingAction: _actorName,
                   );
                   if (mounted) Navigator.pop(context);
                   _loadData();
@@ -199,7 +202,7 @@ class _FarmRegistryScreenState extends State<FarmRegistryScreen> {
                       onChanged: (_) async {
                         await _farmRepo.toggleFarmStatus(
                           farm.id,
-                          'SuperAdmin',
+                          _actorName,
                         );
                         _loadData();
                       },

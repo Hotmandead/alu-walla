@@ -1,5 +1,6 @@
 import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/core/repositories/user_repository.dart';
+import 'package:alu_walla/core/session/app_session.dart';
 import 'package:flutter/material.dart';
 
 import '../../main.dart';
@@ -58,7 +59,10 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
   }
 
   Future<void> _toggleStatus(UserAccount user) async {
-    await _userRepo.toggleUserStatus(user.id, 'SuperAdmin');
+    await _userRepo.toggleUserStatus(
+      user.id,
+      AppSession.currentUser?.name ?? 'Unknown',
+    );
     await _loadUsers();
 
     if (!mounted) return;

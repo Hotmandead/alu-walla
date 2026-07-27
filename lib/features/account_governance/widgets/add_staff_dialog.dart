@@ -1,5 +1,6 @@
 import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/core/repositories/user_repository.dart';
+import 'package:alu_walla/core/session/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -57,7 +58,7 @@ class _AddStaffDialogState extends State<AddStaffDialog> {
         name: name,
         phone: phone,
         role: _selectedRole,
-        adminPerformingAction: 'SuperAdmin',
+        actorPerformingAction: AppSession.currentUser?.name ?? 'Unknown',
       );
 
       if (!mounted) return;

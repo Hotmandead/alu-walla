@@ -17,5 +17,5 @@ alwaysApply: false
 
 - `Repository(isar)` in `initState`; keep list + `_isLoading`; `_loadData()` after writes
 - Dialogs: `showDialog` + `AlertDialog` + `StatefulBuilder`
-- Pass `adminPerformingAction`; show repo `ArgumentError` via SnackBar/dialog
+- Pass `actorPerformingAction` (from `AppSession.currentUser`); show repo `ArgumentError` via SnackBar/dialog
 - New module: Scaffold + AppBar; wire from `AdminDashboardScreen`; persistence in `core/repositories/`

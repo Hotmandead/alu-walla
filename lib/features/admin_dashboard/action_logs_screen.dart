@@ -43,10 +43,10 @@ class ActionLogsScreen extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.security, color: Colors.deepOrange),
                   title: Text(
-                    log.actionType,
+                    log.actionType.name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text('${log.adminName} - ${log.notes}'),
+                  subtitle: Text('${log.actorName} - ${log.notes}'),
                   trailing: Text(
                     '${log.timestamp.hour}:${log.timestamp.minute.toString().padLeft(2, '0')}',
                     style: const TextStyle(color: Colors.grey),

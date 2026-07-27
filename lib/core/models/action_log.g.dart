@@ -20,11 +20,12 @@ const ActionLogSchema = CollectionSchema(
     r'actionType': PropertySchema(
       id: 0,
       name: r'actionType',
-      type: IsarType.string,
+      type: IsarType.byte,
+      enumMap: _ActionLogactionTypeEnumValueMap,
     ),
-    r'adminName': PropertySchema(
+    r'actorName': PropertySchema(
       id: 1,
-      name: r'adminName',
+      name: r'actorName',
       type: IsarType.string,
     ),
     r'notes': PropertySchema(
@@ -44,14 +45,14 @@ const ActionLogSchema = CollectionSchema(
   deserializeProp: _actionLogDeserializeProp,
   idName: r'id',
   indexes: {
-    r'adminName': IndexSchema(
-      id: -4659236551497980473,
-      name: r'adminName',
+    r'actorName': IndexSchema(
+      id: -1469028735436073033,
+      name: r'actorName',
       unique: false,
       replace: false,
       properties: [
         IndexPropertySchema(
-          name: r'adminName',
+          name: r'actorName',
           type: IndexType.hash,
           caseSensitive: true,
         )
@@ -72,8 +73,7 @@ int _actionLogEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
-  bytesCount += 3 + object.actionType.length * 3;
-  bytesCount += 3 + object.adminName.length * 3;
+  bytesCount += 3 + object.actorName.length * 3;
   bytesCount += 3 + object.notes.length * 3;
   return bytesCount;
 }
@@ -84,8 +84,8 @@ void _actionLogSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.actionType);
-  writer.writeString(offsets[1], object.adminName);
+  writer.writeByte(offsets[0], object.actionType.index);
+  writer.writeString(offsets[1], object.actorName);
   writer.writeString(offsets[2], object.notes);
   writer.writeDateTime(offsets[3], object.timestamp);
 }
@@ -97,8 +97,10 @@ ActionLog _actionLogDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = ActionLog();
-  object.actionType = reader.readString(offsets[0]);
-  object.adminName = reader.readString(offsets[1]);
+  object.actionType =
+      _ActionLogactionTypeValueEnumMap[reader.readByteOrNull(offsets[0])] ??
+          ActionType.farmerSignedUp;
+  object.actorName = reader.readString(offsets[1]);
   object.id = id;
   object.notes = reader.readString(offsets[2]);
   object.timestamp = reader.readDateTime(offsets[3]);
@@ -113,7 +115,8 @@ P _actionLogDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
+      return (_ActionLogactionTypeValueEnumMap[reader.readByteOrNull(offset)] ??
+          ActionType.farmerSignedUp) as P;
     case 1:
       return (reader.readString(offset)) as P;
     case 2:
@@ -124,6 +127,35 @@ P _actionLogDeserializeProp<P>(
       throw IsarError('Unknown property with id $propertyId');
   }
 }
+
+const _ActionLogactionTypeEnumValueMap = {
+  'farmerSignedUp': 0,
+  'farmerRegistered': 1,
+  'farmerVerified': 2,
+  'farmerRestored': 3,
+  'farmerBlocked': 4,
+  'accountCreated': 5,
+  'accountBlocked': 6,
+  'accountRestored': 7,
+  'farmRegistered': 8,
+  'farmSubmitted': 9,
+  'farmActivated': 10,
+  'farmDeactivated': 11,
+};
+const _ActionLogactionTypeValueEnumMap = {
+  0: ActionType.farmerSignedUp,
+  1: ActionType.farmerRegistered,
+  2: ActionType.farmerVerified,
+  3: ActionType.farmerRestored,
+  4: ActionType.farmerBlocked,
+  5: ActionType.accountCreated,
+  6: ActionType.accountBlocked,
+  7: ActionType.accountRestored,
+  8: ActionType.farmRegistered,
+  9: ActionType.farmSubmitted,
+  10: ActionType.farmActivated,
+  11: ActionType.farmDeactivated,
+};
 
 Id _actionLogGetId(ActionLog object) {
   return object.id;
@@ -213,45 +245,45 @@ extension ActionLogQueryWhere
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> adminNameEqualTo(
-      String adminName) {
+  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorNameEqualTo(
+      String actorName) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'adminName',
-        value: [adminName],
+        indexName: r'actorName',
+        value: [actorName],
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> adminNameNotEqualTo(
-      String adminName) {
+  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorNameNotEqualTo(
+      String actorName) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'adminName',
+              indexName: r'actorName',
               lower: [],
-              upper: [adminName],
+              upper: [actorName],
               includeUpper: false,
             ))
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'adminName',
-              lower: [adminName],
+              indexName: r'actorName',
+              lower: [actorName],
               includeLower: false,
               upper: [],
             ));
       } else {
         return query
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'adminName',
-              lower: [adminName],
+              indexName: r'actorName',
+              lower: [actorName],
               includeLower: false,
               upper: [],
             ))
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'adminName',
+              indexName: r'actorName',
               lower: [],
-              upper: [adminName],
+              upper: [actorName],
               includeUpper: false,
             ));
       }
@@ -262,55 +294,47 @@ extension ActionLogQueryWhere
 extension ActionLogQueryFilter
     on QueryBuilder<ActionLog, ActionLog, QFilterCondition> {
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+      ActionType value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'actionType',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
       actionTypeGreaterThan(
-    String value, {
+    ActionType value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
         property: r'actionType',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeLessThan(
-    String value, {
+    ActionType value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
         property: r'actionType',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeBetween(
-    String lower,
-    String upper, {
+    ActionType lower,
+    ActionType upper, {
     bool includeLower = true,
     bool includeUpper = true,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
@@ -319,89 +343,17 @@ extension ActionLogQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actionTypeStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'actionType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'actionType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'actionType',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'actionType',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actionTypeIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actionType',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actionTypeIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'actionType',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameEqualTo(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameEqualTo(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -409,7 +361,7 @@ extension ActionLogQueryFilter
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      adminNameGreaterThan(
+      actorNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -417,14 +369,14 @@ extension ActionLogQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameLessThan(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -432,14 +384,14 @@ extension ActionLogQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameBetween(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -448,7 +400,7 @@ extension ActionLogQueryFilter
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
-        property: r'adminName',
+        property: r'actorName',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -458,70 +410,70 @@ extension ActionLogQueryFilter
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameStartsWith(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameEndsWith(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameContains(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameContains(
       String value,
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.contains(
-        property: r'adminName',
+        property: r'actorName',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameMatches(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameMatches(
       String pattern,
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.matches(
-        property: r'adminName',
+        property: r'actorName',
         wildcard: pattern,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> adminNameIsEmpty() {
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'adminName',
+        property: r'actorName',
         value: '',
       ));
     });
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      adminNameIsNotEmpty() {
+      actorNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'adminName',
+        property: r'actorName',
         value: '',
       ));
     });
@@ -784,15 +736,15 @@ extension ActionLogQuerySortBy on QueryBuilder<ActionLog, ActionLog, QSortBy> {
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByAdminName() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorName() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'adminName', Sort.asc);
+      return query.addSortBy(r'actorName', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByAdminNameDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorNameDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'adminName', Sort.desc);
+      return query.addSortBy(r'actorName', Sort.desc);
     });
   }
 
@@ -835,15 +787,15 @@ extension ActionLogQuerySortThenBy
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByAdminName() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorName() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'adminName', Sort.asc);
+      return query.addSortBy(r'actorName', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByAdminNameDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorNameDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'adminName', Sort.desc);
+      return query.addSortBy(r'actorName', Sort.desc);
     });
   }
 
@@ -886,17 +838,16 @@ extension ActionLogQuerySortThenBy
 
 extension ActionLogQueryWhereDistinct
     on QueryBuilder<ActionLog, ActionLog, QDistinct> {
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActionType(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActionType() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'actionType', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'actionType');
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByAdminName(
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActorName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'adminName', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'actorName', caseSensitive: caseSensitive);
     });
   }
 
@@ -922,15 +873,15 @@ extension ActionLogQueryProperty
     });
   }
 
-  QueryBuilder<ActionLog, String, QQueryOperations> actionTypeProperty() {
+  QueryBuilder<ActionLog, ActionType, QQueryOperations> actionTypeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'actionType');
     });
   }
 
-  QueryBuilder<ActionLog, String, QQueryOperations> adminNameProperty() {
+  QueryBuilder<ActionLog, String, QQueryOperations> actorNameProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'adminName');
+      return query.addPropertyName(r'actorName');
     });
   }
 

@@ -6,12 +6,16 @@ class AdminRepository {
 
   AdminRepository(this.isar);
 
-  Future<void> logAdminAction(String admin, String type, String details) async {
-    final newLog = ActionLog()
-      ..adminName = admin
-      ..actionType = type
-      ..notes = details
-      ..timestamp = DateTime.now();
+  Future<void> logAction(
+    String actorName,
+    ActionType type,
+    String details,
+  ) async {
+    final newLog = ActionLog.create(
+      actorName: actorName,
+      actionType: type,
+      notes: details,
+    );
 
     await isar.writeTxn(() async {
       await isar.actionLogs.put(newLog);

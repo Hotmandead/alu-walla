@@ -30,7 +30,7 @@ class FarmRepository {
   Future<void> addFarmer({
     required String name,
     required String phone,
-    required String adminPerformingAction,
+    required String actorPerformingAction,
   }) async {
     final existing = await isar.userAccounts.getByPhone(phone);
     if (existing != null) {
@@ -45,11 +45,11 @@ class FarmRepository {
       ..role = UserRole.farmer
       ..status = UserStatus.active;
 
-    final auditLog = ActionLog()
-      ..adminName = adminPerformingAction
-      ..actionType = 'FARMER_REGISTERED'
-      ..notes = 'New Farmer: $name ($phone)'
-      ..timestamp = DateTime.now();
+    final auditLog = ActionLog.create(
+      actorName: actorPerformingAction,
+      actionType: ActionType.farmerRegistered,
+      notes: 'New Farmer: $name ($phone)',
+    );
 
     await isar.writeTxn(() async {
       await isar.userAccounts.put(newFarmer);
@@ -61,7 +61,7 @@ class FarmRepository {
     required int farmerId,
     required String name,
     required List<CropType> crops,
-    required String adminPerformingAction,
+    required String actorPerformingAction,
     String? location,
   }) async {
     final farmer = await getFarmerById(farmerId);
@@ -81,14 +81,59 @@ class FarmRepository {
       ..farmerId = farmerId
       ..crops = crops
       ..registeredAt = DateTime.now()
+      ..approvalStatus = ApprovalStatus.pending
       ..isActive = true;
 
     final cropList = crops.map((c) => c.name).join(', ');
-    final auditLog = ActionLog()
-      ..adminName = adminPerformingAction
-      ..actionType = 'FARM_REGISTERED'
-      ..notes = 'Farm: $name for ${farmer.name} — Crops: $cropList'
-      ..timestamp = DateTime.now();
+    final auditLog = ActionLog.create(
+      actorName: actorPerformingAction,
+      actionType: ActionType.farmRegistered,
+      notes: 'Farm: $name for ${farmer.name} — Crops: $cropList',
+    );
+
+    await isar.writeTxn(() async {
+      await isar.farms.put(newFarm);
+      await isar.actionLogs.put(auditLog);
+    });
+  }
+
+  /// Farmer self-service: create a farm that starts as [ApprovalStatus.pending].
+  Future<void> submitFarmByFarmer({
+    required int farmerId,
+    required String name,
+    required List<CropType> crops,
+    String? location,
+  }) async {
+    final farmer = await getFarmerById(farmerId);
+    if (farmer == null) {
+      throw ArgumentError('Farmer not found or invalid role.');
+    }
+    if (farmer.status != UserStatus.active) {
+      throw ArgumentError('Only verified farmers can add farms.');
+    }
+    if (name.trim().isEmpty) {
+      throw ArgumentError('Farm name is required.');
+    }
+    if (crops.isEmpty) {
+      throw ArgumentError('Select at least one crop.');
+    }
+
+    final trimmedName = name.trim();
+    final newFarm = Farm()
+      ..name = trimmedName
+      ..location = location?.trim()
+      ..farmerId = farmerId
+      ..crops = List<CropType>.from(crops)
+      ..registeredAt = DateTime.now()
+      ..approvalStatus = ApprovalStatus.pending
+      ..isActive = false;
+
+    final cropList = crops.map((c) => c.name).join(', ');
+    final auditLog = ActionLog.create(
+      actorName: farmer.name,
+      actionType: ActionType.farmSubmitted,
+      notes: 'Farm: $trimmedName — Crops: $cropList (pending review)',
+    );
 
     await isar.writeTxn(() async {
       await isar.farms.put(newFarm);
@@ -98,7 +143,7 @@ class FarmRepository {
 
   Future<void> toggleFarmStatus(
     int farmId,
-    String adminPerformingAction,
+    String actorPerformingAction,
   ) async {
     await isar.writeTxn(() async {
       final farm = await isar.farms.get(farmId);
@@ -108,11 +153,13 @@ class FarmRepository {
       await isar.farms.put(farm);
 
       final farmer = await isar.userAccounts.get(farm.farmerId);
-      final auditLog = ActionLog()
-        ..adminName = adminPerformingAction
-        ..actionType = farm.isActive ? 'FARM_ACTIVATED' : 'FARM_DEACTIVATED'
-        ..notes = 'Farm: ${farm.name} (${farmer?.name ?? 'Unknown farmer'})'
-        ..timestamp = DateTime.now();
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: farm.isActive
+            ? ActionType.farmActivated
+            : ActionType.farmDeactivated,
+        notes: 'Farm: ${farm.name} (${farmer?.name ?? 'Unknown farmer'})',
+      );
 
       await isar.actionLogs.put(auditLog);
     });

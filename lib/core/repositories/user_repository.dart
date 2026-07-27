@@ -41,11 +41,11 @@ class UserRepository {
       ..role = UserRole.farmer
       ..status = UserStatus.pending;
 
-    final auditLog = ActionLog()
-      ..adminName = 'self'
-      ..actionType = 'FARMER_SIGNED_UP'
-      ..notes = 'Farmer signup: $trimmedName ($trimmedPhone)'
-      ..timestamp = DateTime.now();
+    final auditLog = ActionLog.create(
+      actorName: 'self',
+      actionType: ActionType.farmerSignedUp,
+      notes: 'Farmer signup: $trimmedName ($trimmedPhone)',
+    );
 
     await isar.writeTxn(() async {
       await isar.userAccounts.put(farmer);
@@ -89,7 +89,7 @@ class UserRepository {
     required String name,
     required String phone,
     required UserRole role,
-    required String adminPerformingAction,
+    required String actorPerformingAction,
     String? stallId,
   }) async {
     final existing = await findByPhone(phone);
@@ -106,11 +106,11 @@ class UserRepository {
       ..status = UserStatus.active
       ..assignedStallId = stallId;
 
-    final auditLog = ActionLog()
-      ..adminName = adminPerformingAction
-      ..actionType = 'ACCOUNT_CREATED'
-      ..notes = 'New User: $name ($phone), Role: $role'
-      ..timestamp = DateTime.now();
+    final auditLog = ActionLog.create(
+      actorName: actorPerformingAction,
+      actionType: ActionType.accountCreated,
+      notes: 'New User: $name ($phone), Role: $role',
+    );
 
     await isar.writeTxn(() async {
       await isar.userAccounts.put(newUser);
@@ -120,7 +120,7 @@ class UserRepository {
 
   Future<void> toggleUserStatus(
     int userId,
-    String adminPerformingAction,
+    String actorPerformingAction,
   ) async {
     await isar.writeTxn(() async {
       final user = await isar.userAccounts.get(userId);
@@ -132,13 +132,13 @@ class UserRepository {
         user.status = newStatus;
         await isar.userAccounts.put(user);
 
-        final auditLog = ActionLog()
-          ..adminName = adminPerformingAction
-          ..actionType = newStatus == UserStatus.blocked
-              ? 'ACCOUNT_BLOCKED'
-              : 'ACCOUNT_RESTORED'
-          ..notes = 'Target User: ${user.name} (${user.phone})'
-          ..timestamp = DateTime.now();
+        final auditLog = ActionLog.create(
+          actorName: actorPerformingAction,
+          actionType: newStatus == UserStatus.blocked
+              ? ActionType.accountBlocked
+              : ActionType.accountRestored,
+          notes: 'Target User: ${user.name} (${user.phone})',
+        );
 
         await isar.actionLogs.put(auditLog);
       }
@@ -148,7 +148,7 @@ class UserRepository {
   /// Admin verifies a pending farmer (or restores a blocked one) → [UserStatus.active].
   Future<void> activateFarmer({
     required int farmerId,
-    required String adminPerformingAction,
+    required String actorPerformingAction,
   }) async {
     await isar.writeTxn(() async {
       final user = await isar.userAccounts.get(farmerId);
@@ -161,11 +161,13 @@ class UserRepository {
       user.status = UserStatus.active;
       await isar.userAccounts.put(user);
 
-      final auditLog = ActionLog()
-        ..adminName = adminPerformingAction
-        ..actionType = wasPending ? 'FARMER_VERIFIED' : 'FARMER_RESTORED'
-        ..notes = 'Farmer: ${user.name} (${user.phone})'
-        ..timestamp = DateTime.now();
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: wasPending
+            ? ActionType.farmerVerified
+            : ActionType.farmerRestored,
+        notes: 'Farmer: ${user.name} (${user.phone})',
+      );
 
       await isar.actionLogs.put(auditLog);
     });
@@ -174,7 +176,7 @@ class UserRepository {
   /// Admin blocks an active farmer → [UserStatus.blocked].
   Future<void> deactivateFarmer({
     required int farmerId,
-    required String adminPerformingAction,
+    required String actorPerformingAction,
   }) async {
     await isar.writeTxn(() async {
       final user = await isar.userAccounts.get(farmerId);
@@ -186,11 +188,11 @@ class UserRepository {
       user.status = UserStatus.blocked;
       await isar.userAccounts.put(user);
 
-      final auditLog = ActionLog()
-        ..adminName = adminPerformingAction
-        ..actionType = 'FARMER_BLOCKED'
-        ..notes = 'Farmer: ${user.name} (${user.phone})'
-        ..timestamp = DateTime.now();
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: ActionType.farmerBlocked,
+        notes: 'Farmer: ${user.name} (${user.phone})',
+      );
 
       await isar.actionLogs.put(auditLog);
     });

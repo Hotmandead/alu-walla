@@ -20,7 +20,7 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
   List<UserAccount> _farmers = [];
   bool _isLoading = true;
 
-  String get _adminName => AppSession.currentUser?.name ?? 'Admin';
+  String get _actorName => AppSession.currentUser?.name ?? 'Unknown';
 
   @override
   void initState() {
@@ -58,7 +58,7 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
     try {
       await _userRepo.activateFarmer(
         farmerId: farmer.id,
-        adminPerformingAction: _adminName,
+        actorPerformingAction: _actorName,
       );
       if (!mounted) return;
       _showMessage('${farmer.name} is now active.');
@@ -73,7 +73,7 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
     try {
       await _userRepo.deactivateFarmer(
         farmerId: farmer.id,
-        adminPerformingAction: _adminName,
+        actorPerformingAction: _actorName,
       );
       if (!mounted) return;
       _showMessage('${farmer.name} has been blocked.');

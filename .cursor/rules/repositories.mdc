@@ -8,6 +8,6 @@ alwaysApply: false
 
 - Inject `Isar` via constructor; screens pass global `isar` from `main.dart`
 - Mutations inside `isar.writeTxn`; validate early; throw user-facing `ArgumentError`
-- Admin mutators: write `ActionLog` in the same txn (`actionType` SCREAMING_SNAKE, `adminPerformingAction`)
+- Mutators: write `ActionLog` in the same txn (`ActionType` enum via `ActionLog.create`, `actorPerformingAction`)
 - Reads: Isar `filter()` / `where()` / indexes; role-scoped helpers stay in the repo
 - Add a new repository only when a new domain needs shared access
