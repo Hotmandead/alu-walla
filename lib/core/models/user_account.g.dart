@@ -163,11 +163,13 @@ const _UserAccountstatusEnumValueMap = {
   'active': 0,
   'blocked': 1,
   'pending': 2,
+  'archived': 3,
 };
 const _UserAccountstatusValueEnumMap = {
   0: UserStatus.active,
   1: UserStatus.blocked,
   2: UserStatus.pending,
+  3: UserStatus.archived,
 };
 
 Id _userAccountGetId(UserAccount object) {

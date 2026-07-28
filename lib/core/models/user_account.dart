@@ -8,9 +8,10 @@ enum UserRole { admin, distributor, stall, farmer }
 /// - [active]: can use the app
 /// - [blocked]: denied access
 /// - [pending]: signed up, waiting for admin verification (farmers)
+/// - [archived]: soft-removed by admin; login denied until restored
 ///
-/// Keep [pending] last so existing Isar ordinals for active/blocked stay valid.
-enum UserStatus { active, blocked, pending }
+/// Append new values only — existing Isar ordinals must stay valid.
+enum UserStatus { active, blocked, pending, archived }
 
 @collection
 class UserAccount {

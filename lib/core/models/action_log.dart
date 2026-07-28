@@ -16,6 +16,8 @@ enum ActionType {
   farmSubmitted,
   farmActivated,
   farmDeactivated,
+  accountArchived,
+  accountRestoredFromArchive,
 }
 
 @collection

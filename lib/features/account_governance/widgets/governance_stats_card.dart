@@ -8,11 +8,13 @@ class GovernanceStatsCard extends StatelessWidget {
     required this.totalCount,
     required this.activeCount,
     required this.blockedCount,
+    required this.archivedCount,
   });
 
   final int totalCount;
   final int activeCount;
   final int blockedCount;
+  final int archivedCount;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ class GovernanceStatsCard extends StatelessWidget {
         child: Row(
           children: [
             GovernanceStatCell(
-              title: 'Total Users',
+              title: 'Total',
               value: '$totalCount',
               icon: Icons.people,
               color: Colors.indigo,
@@ -39,6 +41,12 @@ class GovernanceStatsCard extends StatelessWidget {
               value: '$blockedCount',
               icon: Icons.block,
               color: Colors.red,
+            ),
+            GovernanceStatCell(
+              title: 'Archived',
+              value: '$archivedCount',
+              icon: Icons.archive,
+              color: Colors.grey,
             ),
           ],
         ),

@@ -30,8 +30,12 @@ class RoleHome extends StatelessWidget {
     final user = AppSession.currentUser;
     if (user == null) return const LoginScreen();
 
-    if (user.status == UserStatus.blocked) {
-      return _BlockedScreen(name: user.name);
+    if (user.status == UserStatus.blocked ||
+        user.status == UserStatus.archived) {
+      return _BlockedScreen(
+        name: user.name,
+        archived: user.status == UserStatus.archived,
+      );
     }
 
     switch (user.role) {
@@ -50,9 +54,10 @@ class RoleHome extends StatelessWidget {
 }
 
 class _BlockedScreen extends StatelessWidget {
-  const _BlockedScreen({required this.name});
+  const _BlockedScreen({required this.name, this.archived = false});
 
   final String name;
+  final bool archived;
 
   @override
   Widget build(BuildContext context) {
@@ -63,10 +68,16 @@ class _BlockedScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.block, size: 48, color: Colors.red),
+              Icon(
+                archived ? Icons.archive : Icons.block,
+                size: 48,
+                color: archived ? Colors.grey : Colors.red,
+              ),
               const SizedBox(height: 16),
               Text(
-                'Hi $name, your account is blocked.',
+                archived
+                    ? 'Hi $name, your account has been archived.'
+                    : 'Hi $name, your account is blocked.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 16),
               ),
