@@ -51,6 +51,7 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
       UserStatus.pending => 0,
       UserStatus.active => 1,
       UserStatus.blocked => 2,
+      UserStatus.archived => 3,
     };
   }
 
@@ -98,6 +99,7 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
       UserStatus.pending => Colors.orange,
       UserStatus.active => Colors.green,
       UserStatus.blocked => Colors.red,
+      UserStatus.archived => Colors.grey,
     };
   }
 
@@ -113,56 +115,54 @@ class _FarmerRegistryScreenState extends State<FarmerRegistryScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _farmers.isEmpty
-              ? const Center(
-                  child: Text('No farmer signups yet.'),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: _farmers.length,
-                  itemBuilder: (context, index) {
-                    final farmer = _farmers[index];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+          ? const Center(child: Text('No farmer signups yet.'))
+          : ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: _farmers.length,
+              itemBuilder: (context, index) {
+                final farmer = _farmers[index];
+                return Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: _statusColor(
+                        farmer.status,
+                      ).withValues(alpha: 0.15),
+                      child: Icon(
+                        Icons.agriculture,
+                        color: _statusColor(farmer.status),
                       ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: _statusColor(farmer.status)
-                              .withValues(alpha: 0.15),
-                          child: Icon(
-                            Icons.agriculture,
-                            color: _statusColor(farmer.status),
-                          ),
+                    ),
+                    title: Text(farmer.name),
+                    subtitle: Text('${farmer.phone} • ${farmer.status.name}'),
+                    trailing: switch (farmer.status) {
+                      UserStatus.pending => FilledButton(
+                        onPressed: () => _activate(farmer),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.teal,
                         ),
-                        title: Text(farmer.name),
-                        subtitle: Text(
-                          '${farmer.phone} • ${farmer.status.name}',
-                        ),
-                        trailing: switch (farmer.status) {
-                          UserStatus.pending => FilledButton(
-                              onPressed: () => _activate(farmer),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Colors.teal,
-                              ),
-                              child: const Text('Activate'),
-                            ),
-                          UserStatus.active => TextButton(
-                              onPressed: () => _deactivate(farmer),
-                              child: const Text(
-                                'Block',
-                                style: TextStyle(color: Colors.red),
-                              ),
-                            ),
-                          UserStatus.blocked => TextButton(
-                              onPressed: () => _activate(farmer),
-                              child: const Text('Restore'),
-                            ),
-                        },
+                        child: const Text('Activate'),
                       ),
-                    );
-                  },
-                ),
+                      UserStatus.active => TextButton(
+                        onPressed: () => _deactivate(farmer),
+                        child: const Text(
+                          'Block',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                      UserStatus.blocked => TextButton(
+                        onPressed: () => _activate(farmer),
+                        child: const Text('Restore'),
+                      ),
+                      UserStatus.archived => const SizedBox.shrink(),
+                    },
+                  ),
+                );
+              },
+            ),
     );
   }
 }
