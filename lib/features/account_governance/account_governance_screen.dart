@@ -1,13 +1,12 @@
 import 'package:alu_walla/core/models/user_account.dart';
 import 'package:alu_walla/core/repositories/user_repository.dart';
-import 'package:alu_walla/core/session/app_session.dart';
 import 'package:flutter/material.dart';
 
 import '../../main.dart';
+import 'role_accounts_screen.dart';
 import 'widgets/add_staff_dialog.dart';
 import 'widgets/governance_stats_card.dart';
-import 'widgets/phone_search_field.dart';
-import 'widgets/user_account_tile.dart';
+import 'widgets/role_overview_card.dart';
 
 class AccountGovernanceScreen extends StatefulWidget {
   const AccountGovernanceScreen({super.key});
@@ -19,15 +18,8 @@ class AccountGovernanceScreen extends StatefulWidget {
 
 class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
   late final UserRepository _userRepo;
-  final TextEditingController _searchCtrl = TextEditingController();
   List<UserAccount> _users = [];
-  String _phoneQuery = '';
   bool _isLoading = true;
-
-  List<UserAccount> get _filteredUsers {
-    if (_phoneQuery.isEmpty) return _users;
-    return _users.where((u) => u.phone.contains(_phoneQuery)).toList();
-  }
 
   int get _activeCount =>
       _users.where((u) => u.status == UserStatus.active).length;
@@ -35,17 +27,14 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
   int get _blockedCount =>
       _users.where((u) => u.status == UserStatus.blocked).length;
 
+  int get _archivedCount =>
+      _users.where((u) => u.status == UserStatus.archived).length;
+
   @override
   void initState() {
     super.initState();
     _userRepo = UserRepository(isar);
     _loadUsers();
-  }
-
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _loadUsers() async {
@@ -58,39 +47,31 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
     });
   }
 
-  Future<void> _toggleStatus(UserAccount user) async {
-    await _userRepo.toggleUserStatus(
-      user.id,
-      AppSession.currentUser?.name ?? 'Unknown',
-    );
-    await _loadUsers();
+  List<UserAccount> _usersFor(UserRole role) =>
+      _users.where((u) => u.role == role).toList();
 
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${user.name} has been ${user.status == UserStatus.active ? "blocked" : "restored"}.',
-        ),
-        backgroundColor:
-            user.status == UserStatus.active ? Colors.red : Colors.green,
-      ),
+  int _countStatus(UserRole role, UserStatus status) =>
+      _usersFor(role).where((u) => u.status == status).length;
+
+  Future<void> _openRole(UserRole role) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => RoleAccountsScreen(role: role)),
     );
+    if (!mounted) return;
+    await _loadUsers();
   }
 
   void _showAddUserDialog() {
     showDialog<void>(
       context: context,
-      builder: (context) => AddStaffDialog(
-        userRepo: _userRepo,
-        onSaved: _loadUsers,
-      ),
+      builder: (context) =>
+          AddStaffDialog(userRepo: _userRepo, onSaved: _loadUsers),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredUsers;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Account Governance'),
@@ -101,45 +82,65 @@ class _AccountGovernanceScreenState extends State<AccountGovernanceScreen> {
         color: Colors.grey.shade100,
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : _users.isEmpty
-                ? const Center(child: Text('No staff accounts found.'))
-                : Column(
-                    children: [
-                      GovernanceStatsCard(
-                        totalCount: _users.length,
-                        activeCount: _activeCount,
-                        blockedCount: _blockedCount,
-                      ),
-                      PhoneSearchField(
-                        controller: _searchCtrl,
-                        query: _phoneQuery,
-                        onChanged: (value) =>
-                            setState(() => _phoneQuery = value),
-                        onClear: () {
-                          _searchCtrl.clear();
-                          setState(() => _phoneQuery = '');
+            : Column(
+                children: [
+                  GovernanceStatsCard(
+                    totalCount: _users.length,
+                    activeCount: _activeCount,
+                    blockedCount: _blockedCount,
+                    archivedCount: _archivedCount,
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          const crossAxisCount = 2;
+                          const rowCount = 2;
+                          const spacing = 8.0;
+                          final itemHeight =
+                              (constraints.maxHeight -
+                                  spacing * (rowCount - 1)) /
+                              rowCount;
+                          final itemWidth =
+                              (constraints.maxWidth -
+                                  spacing * (crossAxisCount - 1)) /
+                              crossAxisCount;
+
+                          return GridView.count(
+                            crossAxisCount: crossAxisCount,
+                            crossAxisSpacing: spacing,
+                            mainAxisSpacing: spacing,
+                            physics: const NeverScrollableScrollPhysics(),
+                            childAspectRatio: itemWidth / itemHeight,
+                            children: [
+                              for (final role in UserRole.values)
+                                RoleOverviewCard(
+                                  role: role,
+                                  totalCount: _usersFor(role).length,
+                                  activeCount: _countStatus(
+                                    role,
+                                    UserStatus.active,
+                                  ),
+                                  blockedCount: _countStatus(
+                                    role,
+                                    UserStatus.blocked,
+                                  ),
+                                  archivedCount: _countStatus(
+                                    role,
+                                    UserStatus.archived,
+                                  ),
+                                  onTap: () => _openRole(role),
+                                ),
+                            ],
+                          );
                         },
                       ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: filtered.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'No users match that phone number.',
-                                ),
-                              )
-                            : ListView.builder(
-                                itemCount: filtered.length,
-                                itemBuilder: (context, index) {
-                                  return UserAccountTile(
-                                    user: filtered[index],
-                                    onToggleStatus: _toggleStatus,
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
+                    ),
                   ),
+                ],
+              ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddUserDialog,

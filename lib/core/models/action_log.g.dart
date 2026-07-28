@@ -141,6 +141,8 @@ const _ActionLogactionTypeEnumValueMap = {
   'farmSubmitted': 9,
   'farmActivated': 10,
   'farmDeactivated': 11,
+  'accountArchived': 12,
+  'accountRestoredFromArchive': 13,
 };
 const _ActionLogactionTypeValueEnumMap = {
   0: ActionType.farmerSignedUp,
@@ -155,6 +157,8 @@ const _ActionLogactionTypeValueEnumMap = {
   9: ActionType.farmSubmitted,
   10: ActionType.farmActivated,
   11: ActionType.farmDeactivated,
+  12: ActionType.accountArchived,
+  13: ActionType.accountRestoredFromArchive,
 };
 
 Id _actionLogGetId(ActionLog object) {

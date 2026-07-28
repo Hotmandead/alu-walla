@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 import '../models/action_log.dart';
+import '../models/farm.dart';
 import '../models/user_account.dart';
 
 class UserRepository {
@@ -124,24 +125,30 @@ class UserRepository {
   ) async {
     await isar.writeTxn(() async {
       final user = await isar.userAccounts.get(userId);
-      if (user != null) {
-        final newStatus = user.status == UserStatus.active
-            ? UserStatus.blocked
-            : UserStatus.active;
-
-        user.status = newStatus;
-        await isar.userAccounts.put(user);
-
-        final auditLog = ActionLog.create(
-          actorName: actorPerformingAction,
-          actionType: newStatus == UserStatus.blocked
-              ? ActionType.accountBlocked
-              : ActionType.accountRestored,
-          notes: 'Target User: ${user.name} (${user.phone})',
-        );
-
-        await isar.actionLogs.put(auditLog);
+      if (user == null) return;
+      if (user.status == UserStatus.archived) {
+        throw ArgumentError('Archived users must be restored before toggling.');
       }
+      if (user.status == UserStatus.pending) {
+        throw ArgumentError('Pending users must be verified, not toggled.');
+      }
+
+      final newStatus = user.status == UserStatus.active
+          ? UserStatus.blocked
+          : UserStatus.active;
+
+      user.status = newStatus;
+      await isar.userAccounts.put(user);
+
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: newStatus == UserStatus.blocked
+            ? ActionType.accountBlocked
+            : ActionType.accountRestored,
+        notes: 'Target User: ${user.name} (${user.phone})',
+      );
+
+      await isar.actionLogs.put(auditLog);
     });
   }
 
@@ -194,6 +201,80 @@ class UserRepository {
         notes: 'Farmer: ${user.name} (${user.phone})',
       );
 
+      await isar.actionLogs.put(auditLog);
+    });
+  }
+
+  /// Soft-archive a user. Farmers' farms are deactivated in the same txn.
+  Future<void> archiveUser({
+    required int userId,
+    required String confirmedPhone,
+    required String actorPerformingAction,
+  }) async {
+    final user = await isar.userAccounts.get(userId);
+    if (user == null) {
+      throw ArgumentError('User not found.');
+    }
+    if (user.role == UserRole.admin) {
+      throw ArgumentError('Admin accounts cannot be archived.');
+    }
+    if (user.status == UserStatus.archived) {
+      throw ArgumentError('User is already archived.');
+    }
+    if (confirmedPhone.trim() != user.phone) {
+      throw ArgumentError('Phone number does not match. Archive cancelled.');
+    }
+
+    await isar.writeTxn(() async {
+      user.status = UserStatus.archived;
+      await isar.userAccounts.put(user);
+
+      var farmCount = 0;
+      if (user.role == UserRole.farmer) {
+        final farms =
+            await isar.farms.filter().farmerIdEqualTo(userId).findAll();
+        farmCount = farms.length;
+        for (final farm in farms) {
+          farm.isActive = false;
+          await isar.farms.put(farm);
+        }
+      }
+
+      final farmNote = user.role == UserRole.farmer
+          ? ' — $farmCount farm(s) deactivated'
+          : '';
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: ActionType.accountArchived,
+        notes:
+            'Archived ${user.role.name}: ${user.name} (${user.phone})$farmNote',
+      );
+      await isar.actionLogs.put(auditLog);
+    });
+  }
+
+  /// Restore a soft-archived user to [UserStatus.active]. Farms stay inactive.
+  Future<void> restoreArchivedUser({
+    required int userId,
+    required String actorPerformingAction,
+  }) async {
+    await isar.writeTxn(() async {
+      final user = await isar.userAccounts.get(userId);
+      if (user == null) {
+        throw ArgumentError('User not found.');
+      }
+      if (user.status != UserStatus.archived) {
+        throw ArgumentError('User is not archived.');
+      }
+
+      user.status = UserStatus.active;
+      await isar.userAccounts.put(user);
+
+      final auditLog = ActionLog.create(
+        actorName: actorPerformingAction,
+        actionType: ActionType.accountRestoredFromArchive,
+        notes: 'Restored ${user.role.name}: ${user.name} (${user.phone})',
+      );
       await isar.actionLogs.put(auditLog);
     });
   }
