@@ -4,13 +4,15 @@ Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready`
 
 **Locked product shape:** one app, two roles — **Provider** (chat: “Admin”) and **Stall owner**. Provider → N stalls; each stall has one fixed supplier. Offline-first Isar; remote SoR required (Supabase provisional). Digital trail replaces WhatsApp/calls.
 
+**Commercial (human direction):** Platform operator provisions Provider accounts on software sale. Stalls self-register, get a **15-day trial**, then are asked to pay.
+
 ---
 
 ## Status board
 
 | ID | Journey | Primary persona | Status |
 |----|---------|-----------------|--------|
-| J0 | Auth & role session | Provider, Stall | `persona-ready` |
+| J0 | Auth, provisioning & stall trial gate | Platform operator, Provider, Stall | `persona-ready` |
 | J1 | Provider inventory (kg on hand) | Provider | `persona-ready` |
 | J2 | Network — add / link stall | Provider, Stall | `persona-ready` |
 | J3 | Stall order (kg from supplier) | Stall | `persona-ready` |
@@ -19,20 +21,23 @@ Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready`
 | J6 | Notifications & order trail | Both | `draft` |
 | J7 | Account block / archive (governance) | Provider | `draft` |
 | J8 | Sync health & conflict visibility | Both | `draft` |
+| J9 | Stall paywall / subscription (detail) | Stall, Platform operator | `draft` |
 
 ---
 
-## J0 — Auth & role session
+## J0 — Auth, provisioning & stall trial gate
 
-**Goal:** Sign in with email + password, land on the correct home for Provider or Stall.
+**Goal:** Correct people get accounts the right way; email + password sign-in lands on Provider or Stall home; trial/paywall gates Stall access after 15 days.
 
-**Happy path (sketch):** Open app → enter email + password → session established → role home (Provider or Stall).
+**Happy path (sketch):**
+1. **Provider:** Platform operator creates Provider account at software sale → Provider signs in with email + password → Provider home. No Provider self-signup in the app.
+2. **Stall:** Stall self-registers with email + password → **15-day trial** starts → Stall home. After trial, Stall is asked to pay before continuing full use.
 
-**Failure notes:** Wrong credentials; empty/malformed email; blocked account; wrong or revoked session.
+**Failure notes:** Wrong credentials; empty/malformed email; blocked account; Provider attempting self-signup; Stall trial expired without payment.
 
-**Deferred:** Google / Facebook (and other social) login — later stage, not part of J0 acceptance.
+**Deferred:** Google / Facebook login; full payment-provider UX depth (see J9 draft).
 
-**Status:** `persona-ready` — acceptance stories in `STORIES.md` (human review in progress; auth simplified to email).
+**Status:** `persona-ready` — acceptance stories in `STORIES.md` (human review in progress).
 
 ---
 
@@ -72,6 +77,6 @@ Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready`
 
 ---
 
-## J4–J8 — Later (draft)
+## J4–J9 — Later (draft)
 
-Fulfillment, receive, notifications/trail depth, governance, and sync-health UX stay draft until J0–J3 stories are reviewed and ARCH is locked. Do not expand into build without human go-ahead.
+Fulfillment, receive, notifications/trail depth, governance, sync-health UX, and Stall paywall/subscription depth (J9) stay draft until J0–J3 stories are reviewed and ARCH is locked. Do not expand into build without human go-ahead.

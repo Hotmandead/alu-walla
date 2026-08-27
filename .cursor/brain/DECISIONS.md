@@ -15,6 +15,8 @@ Record locks and proposals. Agents must not mark **Profile locked** unless a hum
 | J2 linking default | **Story default** | Invite code (confirm on story review) |
 | J3 offline | **Story default** | Queue locally, sync when online |
 | J0 auth | **Human direction (2026-08-27)** | Email + password only for both roles; Google / Facebook deferred to later stages |
+| Account provisioning | **Human direction (2026-08-27)** | **Platform operator** (product owner / developer) alone may create Provider accounts at software sale. Providers do **not** self-register in the app. |
+| Stall commercial | **Human direction (2026-08-27)** | Stalls **self-register** on the platform; **15-day trial**, then prompted to pay to continue |
 
 ---
 
@@ -35,6 +37,7 @@ Supabase remains provisional. Do not treat the block below as a lock.
 3. **Remote SoR:** Supabase Auth + Postgres (provisional); Provider inventory and orders are authoritative once synced.
 4. **Sync:** Mutations write Isar → enqueue outbox → flush when online; surface queued vs synced (J3/J8).
 5. **Auth (D0/B0):** Email + password via provisional Supabase Auth; blocked status enforced post-auth. Google/Facebook deferred — do not block ARCH or first build on social providers.
+6. **Provisioning / commercial (intent):** Platform-operator-only Provider create-on-sale; Stall self-signup with 15-day trial then paywall. Payment rails and operator console surface are open until lock (in-app super-admin vs backoffice).
 
 ```mermaid
 flowchart LR
@@ -44,7 +47,7 @@ flowchart LR
   SB -->|pull| Isar
 ```
 
-**Open until lock:** Exact conflict policy, invite-code TTL/regen, password reset / signup ownership for Stall vs Provider, when to add Google/Facebook, and whether Supabase stays or is replaced.
+**Open until lock:** Exact conflict policy, invite-code TTL/regen, when to add Google/Facebook, whether Supabase stays, operator console (in-app vs external), payment provider, and exact post-trial lock behavior (hard block vs limited mode).
 
 ---
 
@@ -53,3 +56,5 @@ flowchart LR
 - Architecture Profile — proposal only (above)
 - J4–J8 detail and story acceptance
 - Farm / multi-warehouse expansion (out of current locked shape)
+- Payment processor and Stall pricing amounts
+- Platform-operator tooling UX (in-app vs separate console)
