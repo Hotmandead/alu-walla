@@ -14,10 +14,10 @@ Short phase board. Agents update checkboxes; humans lock gates.
 - [x] **Acceptance stories for J0–J3** drafted in STORIES.md
 - [x] J0–J3 marked `persona-ready` in FLOWS.md
 - [x] **ARCH proposal** written under DECISIONS.md Architecture (awaiting human lock)
-- [ ] Human review of J0–J3 stories (J0 email-only direction applied; confirm remaining J0 stories + J1–J3)
+- [ ] Human review of J0–J3 stories (J0 email + operator-provisioned Provider + Stall 15-day trial applied; confirm S0.1–S0.10 + J1–J3)
 - [ ] Human lock of Architecture Profile
 
-**Exit (partial):** Stories + ARCH proposal ready for review. Full D0 exit needs human locks above. J0 auth narrowed to email + password (social deferred).
+**Exit (partial):** Stories + ARCH proposal ready for review. Full D0 exit needs human locks above. J0 includes commercial provisioning/trial intent; payment rails stay draft (J9).
 
 ---
 

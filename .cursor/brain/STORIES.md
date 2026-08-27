@@ -256,4 +256,4 @@ Acceptance stories for journeys marked `persona-ready` in `FLOWS.md`. Format: As
 
 ## Out of scope this pass
 
-J4–J8 stories deferred. No Flutter feature implementation from these stories until the build gate clears.
+J4–J9 stories deferred (including payment-rail depth). No Flutter feature implementation from these stories until the build gate clears.
