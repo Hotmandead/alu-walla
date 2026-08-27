@@ -2,7 +2,7 @@
 
 Acceptance stories for journeys marked `persona-ready` in `FLOWS.md`. Format: As a / I need / So that + Given / When / Then.
 
-**Defaults used (agent; confirm on review):** J2 = invite code; J3 = offline queue then sync; J0 = Google/Facebook for both + Provider default-password bootstrap.
+**Defaults used (confirm on review):** J2 = invite code; J3 = offline queue then sync; J0 = **email + password only** (Google/Facebook deferred to a later stage).
 
 ---
 
@@ -10,7 +10,7 @@ Acceptance stories for journeys marked `persona-ready` in `FLOWS.md`. Format: As
 
 | Journey | Stories drafted | Failure covered | Build allowed? |
 |---------|-----------------|-----------------|----------------|
-| J0 Auth | Yes (S0.1–S0.5) | Auth fail, blocked | No — awaiting human story review + ARCH lock |
+| J0 Auth | Yes (S0.1–S0.5) | Bad credentials, blocked | No — awaiting human story review + ARCH lock |
 | J1 Inventory | Yes (S1.1–S1.4) | Invalid kg | No — same |
 | J2 Network | Yes (S2.1–S2.5) | Bad code, already linked | No — same |
 | J3 Stall order | Yes (S3.1–S3.5) | No supplier, invalid kg, offline queue | No — same |
@@ -22,49 +22,51 @@ Acceptance stories for journeys marked `persona-ready` in `FLOWS.md`. Format: As
 
 ## J0 — Auth & role session
 
-### S0.1 Provider signs in with Google
-**As a** Provider  
-**I need** to sign in with Google  
-**So that** I reach Provider home without a separate password.
+**Scope:** Email + password for Provider and Stall. Google / Facebook login is **out of scope** for this journey; schedule in a later stage.
 
-- **Given** I have a Google account allowed for Provider  
-- **When** I choose Google and complete consent  
+### S0.1 Provider signs in with email
+**As a** Provider  
+**I need** to sign in with email and password  
+**So that** I reach Provider home in the same app binary.
+
+- **Given** I have an active Provider account with email and password  
+- **When** I submit valid email and password  
 - **Then** I am authenticated and land on Provider home  
 
-### S0.2 Stall signs in with Facebook
+### S0.2 Stall signs in with email
 **As a** Stall owner  
-**I need** to sign in with Facebook  
-**So that** I reach Stall home with the same app binary.
+**I need** to sign in with email and password  
+**So that** I reach Stall home in the same app binary.
 
-- **Given** I have a Facebook account allowed for Stall  
-- **When** I choose Facebook and complete consent  
+- **Given** I have an active Stall account with email and password  
+- **When** I submit valid email and password  
 - **Then** I am authenticated and land on Stall home  
 
-### S0.3 Provider default-password bootstrap
-**As a** Provider  
-**I need** a default password bootstrap path  
-**So that** I can get in when social login is unavailable for setup.
-
-- **Given** bootstrap credentials are configured for Provider  
-- **When** I sign in with phone/email + default password  
-- **Then** I reach Provider home and can later link social if offered  
-
-### S0.4 Auth failure stays on login
+### S0.3 Invalid credentials stay on login
 **As a** user (either role)  
-**I need** clear failure when OAuth is cancelled or rejected  
+**I need** clear failure when email or password is wrong  
 **So that** I am not left in a half-logged-in state.
 
 - **Given** I am on the login screen  
-- **When** Google/Facebook fails or I cancel  
+- **When** I submit an unknown email or incorrect password  
 - **Then** I remain on login with an error; no role home is shown  
+
+### S0.4 Empty or malformed email rejected
+**As a** user (either role)  
+**I need** invalid email input blocked before submit  
+**So that** junk credentials never hit auth.
+
+- **Given** I am on the login screen  
+- **When** I leave email blank or enter a malformed email  
+- **Then** submit is rejected with a validation message; no session is created  
 
 ### S0.5 Blocked account cannot enter
 **As a** Provider (governance)  
 **I need** blocked users stopped at auth  
-**So that** archived/blocked accounts cannot operate.
+**So that** blocked accounts cannot operate.
 
 - **Given** my account status is blocked  
-- **When** I complete an otherwise valid sign-in  
+- **When** I complete an otherwise valid email/password sign-in  
 - **Then** access is denied and I see a blocked message  
 
 ---

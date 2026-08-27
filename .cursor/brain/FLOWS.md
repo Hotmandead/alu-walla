@@ -24,13 +24,15 @@ Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready`
 
 ## J0 — Auth & role session
 
-**Goal:** Sign in, land on the correct home for Provider or Stall.
+**Goal:** Sign in with email + password, land on the correct home for Provider or Stall.
 
-**Happy path (sketch):** Open app → Google or Facebook (both roles) → session established → role home. Provider may also bootstrap with a default password account when social is unavailable.
+**Happy path (sketch):** Open app → enter email + password → session established → role home (Provider or Stall).
 
-**Failure notes:** Cancelled / failed OAuth; wrong or revoked session; blocked account.
+**Failure notes:** Wrong credentials; empty/malformed email; blocked account; wrong or revoked session.
 
-**Status:** `persona-ready` — acceptance stories in `STORIES.md`.
+**Deferred:** Google / Facebook (and other social) login — later stage, not part of J0 acceptance.
+
+**Status:** `persona-ready` — acceptance stories in `STORIES.md` (human review in progress; auth simplified to email).
 
 ---
 

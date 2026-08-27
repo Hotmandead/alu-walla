@@ -14,7 +14,7 @@ Record locks and proposals. Agents must not mark **Profile locked** unless a hum
 | Channel replacement | **Locked** | In-app digital trail replaces WhatsApp/calls for restock |
 | J2 linking default | **Story default** | Invite code (confirm on story review) |
 | J3 offline | **Story default** | Queue locally, sync when online |
-| J0 auth | **Story default** | Google + Facebook both roles; Provider default-password bootstrap |
+| J0 auth | **Human direction (2026-08-27)** | Email + password only for both roles; Google / Facebook deferred to later stages |
 
 ---
 
@@ -34,7 +34,7 @@ Supabase remains provisional. Do not treat the block below as a lock.
 2. **Local:** Isar collections for session, inventory, network links, orders, and sync outbox; UI reads Isar first.
 3. **Remote SoR:** Supabase Auth + Postgres (provisional); Provider inventory and orders are authoritative once synced.
 4. **Sync:** Mutations write Isar → enqueue outbox → flush when online; surface queued vs synced (J3/J8).
-5. **Auth:** Supabase-backed Google/Facebook; Provider bootstrap password path for setup; blocked status enforced post-auth.
+5. **Auth (D0/B0):** Email + password via provisional Supabase Auth; blocked status enforced post-auth. Google/Facebook deferred — do not block ARCH or first build on social providers.
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
   SB -->|pull| Isar
 ```
 
-**Open until lock:** Exact conflict policy, invite-code TTL/regen, whether bootstrap password is email or phone, and whether Supabase stays or is replaced.
+**Open until lock:** Exact conflict policy, invite-code TTL/regen, password reset / signup ownership for Stall vs Provider, when to add Google/Facebook, and whether Supabase stays or is replaced.
 
 ---
 
