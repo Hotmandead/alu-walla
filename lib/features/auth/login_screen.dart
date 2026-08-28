@@ -1,133 +1,121 @@
-import 'package:alu_walla/core/repositories/user_repository.dart';
-import 'package:alu_walla/core/session/app_session.dart';
-import 'package:alu_walla/features/auth/role_home.dart';
-import 'package:alu_walla/features/auth/signup_screen.dart';
-import 'package:alu_walla/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-/// Phone-only login stub (no password yet).
+import 'auth_service.dart';
+
+/// J0 login — Google + Facebook OAuth only (no password, no role picker).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    required this.authService,
+    this.errorMessage,
+  });
+
+  final AuthService authService;
+
+  /// Optional banner from AuthGate (e.g. blocked, resolve failure).
+  final String? errorMessage;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  late final UserRepository _userRepo;
-  final _phoneCtrl = TextEditingController();
-  bool _isSubmitting = false;
+  bool _busy = false;
+  String? _localError;
 
-  @override
-  void initState() {
-    super.initState();
-    _userRepo = UserRepository(isar);
-  }
+  String? get _error => _localError ?? widget.errorMessage;
 
-  @override
-  void dispose() {
-    _phoneCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _login() async {
-    final phone = _phoneCtrl.text.trim();
-    if (phone.length < 11) {
-      _showMessage('Enter an 11-digit phone number.');
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
+  Future<void> _start(Future<void> Function() signIn) async {
+    setState(() {
+      _busy = true;
+      _localError = null;
+    });
     try {
-      final user = await _userRepo.findByPhone(phone);
-      if (!mounted) return;
-
-      if (user == null) {
-        _showMessage('No account found.');
-        return;
-      }
-
-      AppSession.setUser(user);
-      RoleHome.go(context);
+      await signIn();
+      // Success lands via AuthGate listening to onAuthStateChange.
+    } on AuthCancelledException catch (e) {
+      setState(() => _localError = e.message);
+    } on AuthConfigException catch (e) {
+      setState(() => _localError = e.message);
+    } catch (e) {
+      setState(() => _localError = 'Sign-in failed. Please try again.');
     } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
+              const Spacer(flex: 2),
               Text(
                 'Alu Walla',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.deepOrange,
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Sign in with your phone (auth stub)',
+                'Sign in to continue',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade700),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-              const SizedBox(height: 32),
-              TextField(
-                controller: _phoneCtrl,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Phone number',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.phone),
+              const Spacer(),
+              if (_error != null) ...[
+                Material(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      _error!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              FilledButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => _start(widget.authService.signInWithGoogle),
+                icon: const Icon(Icons.g_mobiledata, size: 28),
+                label: const Text('Continue with Google'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => _start(widget.authService.signInWithFacebook),
+                icon: const Icon(Icons.facebook),
+                label: const Text('Continue with Facebook'),
+              ),
+              if (_busy) ...[
+                const SizedBox(height: 24),
+                const Center(child: CircularProgressIndicator()),
+              ],
+              const Spacer(flex: 2),
+              Text(
+                'OAuth only — no password. Role is resolved after sign-in.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isSubmitting ? null : _login,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Log in'),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignupScreen()),
-                  );
-                },
-                child: const Text('New farmer? Sign up'),
-              ),
-              const Spacer(),
-              Text(
-                'Demo admin phone: 03000000000',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              ),
             ],
           ),
         ),
