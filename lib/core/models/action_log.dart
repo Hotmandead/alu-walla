@@ -2,49 +2,37 @@ import 'package:isar/isar.dart';
 
 part 'action_log.g.dart';
 
-/// Audit event kinds written with every logged mutation.
-enum ActionType {
-  farmerSignedUp,
-  farmerRegistered,
-  farmerVerified,
-  farmerRestored,
-  farmerBlocked,
-  accountCreated,
-  accountBlocked,
-  accountRestored,
-  farmRegistered,
-  farmSubmitted,
-  farmActivated,
-  farmDeactivated,
-  accountArchived,
-  accountRestoredFromArchive,
-}
-
-@collection
+/// Optional local audit trail (no hard deletes for inventory — P12).
+@Collection(accessor: 'actionLogs')
 class ActionLog {
   Id id = Isar.autoIncrement;
 
   @Index()
-  late String actorName;
+  late String actorRemoteId;
 
-  @enumerated
-  late ActionType actionType;
+  late String action;
 
-  late String notes;
+  late String entityType;
 
-  late DateTime timestamp;
+  String? entityRemoteId;
 
-  ActionLog();
+  String? detailJson;
 
-  factory ActionLog.create({
-    required String actorName,
-    required ActionType actionType,
-    required String notes,
+  late DateTime createdAt;
+
+  static ActionLog create({
+    required String actorRemoteId,
+    required String action,
+    required String entityType,
+    String? entityRemoteId,
+    String? detailJson,
   }) {
     return ActionLog()
-      ..actorName = actorName
-      ..actionType = actionType
-      ..notes = notes
-      ..timestamp = DateTime.now();
+      ..actorRemoteId = actorRemoteId
+      ..action = action
+      ..entityType = entityType
+      ..entityRemoteId = entityRemoteId
+      ..detailJson = detailJson
+      ..createdAt = DateTime.now().toUtc();
   }
 }

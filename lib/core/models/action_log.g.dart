@@ -17,26 +17,35 @@ const ActionLogSchema = CollectionSchema(
   name: r'ActionLog',
   id: -859768807732576680,
   properties: {
-    r'actionType': PropertySchema(
+    r'action': PropertySchema(
       id: 0,
-      name: r'actionType',
-      type: IsarType.byte,
-      enumMap: _ActionLogactionTypeEnumValueMap,
+      name: r'action',
+      type: IsarType.string,
     ),
-    r'actorName': PropertySchema(
+    r'actorRemoteId': PropertySchema(
       id: 1,
-      name: r'actorName',
+      name: r'actorRemoteId',
       type: IsarType.string,
     ),
-    r'notes': PropertySchema(
+    r'createdAt': PropertySchema(
       id: 2,
-      name: r'notes',
+      name: r'createdAt',
+      type: IsarType.dateTime,
+    ),
+    r'detailJson': PropertySchema(
+      id: 3,
+      name: r'detailJson',
       type: IsarType.string,
     ),
-    r'timestamp': PropertySchema(
-      id: 3,
-      name: r'timestamp',
-      type: IsarType.dateTime,
+    r'entityRemoteId': PropertySchema(
+      id: 4,
+      name: r'entityRemoteId',
+      type: IsarType.string,
+    ),
+    r'entityType': PropertySchema(
+      id: 5,
+      name: r'entityType',
+      type: IsarType.string,
     )
   },
   estimateSize: _actionLogEstimateSize,
@@ -45,14 +54,14 @@ const ActionLogSchema = CollectionSchema(
   deserializeProp: _actionLogDeserializeProp,
   idName: r'id',
   indexes: {
-    r'actorName': IndexSchema(
-      id: -1469028735436073033,
-      name: r'actorName',
+    r'actorRemoteId': IndexSchema(
+      id: -1236095166641711424,
+      name: r'actorRemoteId',
       unique: false,
       replace: false,
       properties: [
         IndexPropertySchema(
-          name: r'actorName',
+          name: r'actorRemoteId',
           type: IndexType.hash,
           caseSensitive: true,
         )
@@ -73,8 +82,21 @@ int _actionLogEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
-  bytesCount += 3 + object.actorName.length * 3;
-  bytesCount += 3 + object.notes.length * 3;
+  bytesCount += 3 + object.action.length * 3;
+  bytesCount += 3 + object.actorRemoteId.length * 3;
+  {
+    final value = object.detailJson;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.entityRemoteId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  bytesCount += 3 + object.entityType.length * 3;
   return bytesCount;
 }
 
@@ -84,10 +106,12 @@ void _actionLogSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeByte(offsets[0], object.actionType.index);
-  writer.writeString(offsets[1], object.actorName);
-  writer.writeString(offsets[2], object.notes);
-  writer.writeDateTime(offsets[3], object.timestamp);
+  writer.writeString(offsets[0], object.action);
+  writer.writeString(offsets[1], object.actorRemoteId);
+  writer.writeDateTime(offsets[2], object.createdAt);
+  writer.writeString(offsets[3], object.detailJson);
+  writer.writeString(offsets[4], object.entityRemoteId);
+  writer.writeString(offsets[5], object.entityType);
 }
 
 ActionLog _actionLogDeserialize(
@@ -97,13 +121,13 @@ ActionLog _actionLogDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = ActionLog();
-  object.actionType =
-      _ActionLogactionTypeValueEnumMap[reader.readByteOrNull(offsets[0])] ??
-          ActionType.farmerSignedUp;
-  object.actorName = reader.readString(offsets[1]);
+  object.action = reader.readString(offsets[0]);
+  object.actorRemoteId = reader.readString(offsets[1]);
+  object.createdAt = reader.readDateTime(offsets[2]);
+  object.detailJson = reader.readStringOrNull(offsets[3]);
+  object.entityRemoteId = reader.readStringOrNull(offsets[4]);
+  object.entityType = reader.readString(offsets[5]);
   object.id = id;
-  object.notes = reader.readString(offsets[2]);
-  object.timestamp = reader.readDateTime(offsets[3]);
   return object;
 }
 
@@ -115,51 +139,21 @@ P _actionLogDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (_ActionLogactionTypeValueEnumMap[reader.readByteOrNull(offset)] ??
-          ActionType.farmerSignedUp) as P;
+      return (reader.readString(offset)) as P;
     case 1:
       return (reader.readString(offset)) as P;
     case 2:
-      return (reader.readString(offset)) as P;
-    case 3:
       return (reader.readDateTime(offset)) as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
 }
-
-const _ActionLogactionTypeEnumValueMap = {
-  'farmerSignedUp': 0,
-  'farmerRegistered': 1,
-  'farmerVerified': 2,
-  'farmerRestored': 3,
-  'farmerBlocked': 4,
-  'accountCreated': 5,
-  'accountBlocked': 6,
-  'accountRestored': 7,
-  'farmRegistered': 8,
-  'farmSubmitted': 9,
-  'farmActivated': 10,
-  'farmDeactivated': 11,
-  'accountArchived': 12,
-  'accountRestoredFromArchive': 13,
-};
-const _ActionLogactionTypeValueEnumMap = {
-  0: ActionType.farmerSignedUp,
-  1: ActionType.farmerRegistered,
-  2: ActionType.farmerVerified,
-  3: ActionType.farmerRestored,
-  4: ActionType.farmerBlocked,
-  5: ActionType.accountCreated,
-  6: ActionType.accountBlocked,
-  7: ActionType.accountRestored,
-  8: ActionType.farmRegistered,
-  9: ActionType.farmSubmitted,
-  10: ActionType.farmActivated,
-  11: ActionType.farmDeactivated,
-  12: ActionType.accountArchived,
-  13: ActionType.accountRestoredFromArchive,
-};
 
 Id _actionLogGetId(ActionLog object) {
   return object.id;
@@ -249,45 +243,45 @@ extension ActionLogQueryWhere
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorNameEqualTo(
-      String actorName) {
+  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorRemoteIdEqualTo(
+      String actorRemoteId) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'actorName',
-        value: [actorName],
+        indexName: r'actorRemoteId',
+        value: [actorRemoteId],
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorNameNotEqualTo(
-      String actorName) {
+  QueryBuilder<ActionLog, ActionLog, QAfterWhereClause> actorRemoteIdNotEqualTo(
+      String actorRemoteId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'actorName',
+              indexName: r'actorRemoteId',
               lower: [],
-              upper: [actorName],
+              upper: [actorRemoteId],
               includeUpper: false,
             ))
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'actorName',
-              lower: [actorName],
+              indexName: r'actorRemoteId',
+              lower: [actorRemoteId],
               includeLower: false,
               upper: [],
             ));
       } else {
         return query
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'actorName',
-              lower: [actorName],
+              indexName: r'actorRemoteId',
+              lower: [actorRemoteId],
               includeLower: false,
               upper: [],
             ))
             .addWhereClause(IndexWhereClause.between(
-              indexName: r'actorName',
+              indexName: r'actorRemoteId',
               lower: [],
-              upper: [actorName],
+              upper: [actorRemoteId],
               includeUpper: false,
             ));
       }
@@ -297,75 +291,20 @@ extension ActionLogQueryWhere
 
 extension ActionLogQueryFilter
     on QueryBuilder<ActionLog, ActionLog, QFilterCondition> {
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeEqualTo(
-      ActionType value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actionType',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actionTypeGreaterThan(
-    ActionType value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'actionType',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeLessThan(
-    ActionType value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'actionType',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionTypeBetween(
-    ActionType lower,
-    ActionType upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'actionType',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameEqualTo(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionEqualTo(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actorNameGreaterThan(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -373,14 +312,14 @@ extension ActionLogQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameLessThan(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -388,14 +327,14 @@ extension ActionLogQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameBetween(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -404,7 +343,7 @@ extension ActionLogQueryFilter
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
-        property: r'actorName',
+        property: r'action',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -414,70 +353,698 @@ extension ActionLogQueryFilter
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameStartsWith(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameEndsWith(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameContains(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionContains(
       String value,
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.contains(
-        property: r'actorName',
+        property: r'action',
         value: value,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameMatches(
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionMatches(
       String pattern,
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.matches(
-        property: r'actorName',
+        property: r'action',
         wildcard: pattern,
         caseSensitive: caseSensitive,
       ));
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actorNameIsEmpty() {
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'actorName',
+        property: r'action',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> actionIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'action',
         value: '',
       ));
     });
   }
 
   QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      actorNameIsNotEmpty() {
+      actorRemoteIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'actorName',
+        include: include,
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'actorRemoteId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'actorRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'actorRemoteId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'actorRemoteId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      actorRemoteIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'actorRemoteId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> createdAtEqualTo(
+      DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      createdAtGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> createdAtLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> createdAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'createdAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'detailJson',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      detailJsonIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'detailJson',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      detailJsonGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'detailJson',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      detailJsonStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'detailJson',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> detailJsonMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'detailJson',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      detailJsonIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'detailJson',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      detailJsonIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'detailJson',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'entityRemoteId',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'entityRemoteId',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'entityRemoteId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'entityRemoteId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'entityRemoteId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'entityRemoteId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityRemoteIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'entityRemoteId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityTypeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'entityType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'entityType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> entityTypeMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'entityType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityTypeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'entityType',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
+      entityTypeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'entityType',
         value: '',
       ));
     });
@@ -535,190 +1102,6 @@ extension ActionLogQueryFilter
       ));
     });
   }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'notes',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'notes',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'notes',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'notes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> notesIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'notes',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> timestampEqualTo(
-      DateTime value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'timestamp',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition>
-      timestampGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> timestampLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterFilterCondition> timestampBetween(
-    DateTime lower,
-    DateTime upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'timestamp',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
 }
 
 extension ActionLogQueryObject
@@ -728,78 +1111,150 @@ extension ActionLogQueryLinks
     on QueryBuilder<ActionLog, ActionLog, QFilterCondition> {}
 
 extension ActionLogQuerySortBy on QueryBuilder<ActionLog, ActionLog, QSortBy> {
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActionType() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByAction() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actionType', Sort.asc);
+      return query.addSortBy(r'action', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActionTypeDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActionDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actionType', Sort.desc);
+      return query.addSortBy(r'action', Sort.desc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorName() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorRemoteId() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actorName', Sort.asc);
+      return query.addSortBy(r'actorRemoteId', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorNameDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByActorRemoteIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actorName', Sort.desc);
+      return query.addSortBy(r'actorRemoteId', Sort.desc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByNotes() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'notes', Sort.asc);
+      return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByNotesDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'notes', Sort.desc);
+      return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByTimestamp() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByDetailJson() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'timestamp', Sort.asc);
+      return query.addSortBy(r'detailJson', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByTimestampDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByDetailJsonDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'timestamp', Sort.desc);
+      return query.addSortBy(r'detailJson', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByEntityRemoteId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityRemoteId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByEntityRemoteIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityRemoteId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByEntityType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> sortByEntityTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityType', Sort.desc);
     });
   }
 }
 
 extension ActionLogQuerySortThenBy
     on QueryBuilder<ActionLog, ActionLog, QSortThenBy> {
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActionType() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByAction() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actionType', Sort.asc);
+      return query.addSortBy(r'action', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActionTypeDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActionDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actionType', Sort.desc);
+      return query.addSortBy(r'action', Sort.desc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorName() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorRemoteId() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actorName', Sort.asc);
+      return query.addSortBy(r'actorRemoteId', Sort.asc);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorNameDesc() {
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByActorRemoteIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'actorName', Sort.desc);
+      return query.addSortBy(r'actorRemoteId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByDetailJson() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailJson', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByDetailJsonDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailJson', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByEntityRemoteId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityRemoteId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByEntityRemoteIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityRemoteId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByEntityType() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityType', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByEntityTypeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entityType', Sort.desc);
     });
   }
 
@@ -814,57 +1269,50 @@ extension ActionLogQuerySortThenBy
       return query.addSortBy(r'id', Sort.desc);
     });
   }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByNotes() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'notes', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByNotesDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'notes', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByTimestamp() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'timestamp', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QAfterSortBy> thenByTimestampDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'timestamp', Sort.desc);
-    });
-  }
 }
 
 extension ActionLogQueryWhereDistinct
     on QueryBuilder<ActionLog, ActionLog, QDistinct> {
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActionType() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'actionType');
-    });
-  }
-
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActorName(
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByAction(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'actorName', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'action', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByNotes(
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByActorRemoteId(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'notes', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'actorRemoteId',
+          caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByTimestamp() {
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'timestamp');
+      return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByDetailJson(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'detailJson', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByEntityRemoteId(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'entityRemoteId',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ActionLog, ActionLog, QDistinct> distinctByEntityType(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'entityType', caseSensitive: caseSensitive);
     });
   }
 }
@@ -877,27 +1325,39 @@ extension ActionLogQueryProperty
     });
   }
 
-  QueryBuilder<ActionLog, ActionType, QQueryOperations> actionTypeProperty() {
+  QueryBuilder<ActionLog, String, QQueryOperations> actionProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'actionType');
+      return query.addPropertyName(r'action');
     });
   }
 
-  QueryBuilder<ActionLog, String, QQueryOperations> actorNameProperty() {
+  QueryBuilder<ActionLog, String, QQueryOperations> actorRemoteIdProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'actorName');
+      return query.addPropertyName(r'actorRemoteId');
     });
   }
 
-  QueryBuilder<ActionLog, String, QQueryOperations> notesProperty() {
+  QueryBuilder<ActionLog, DateTime, QQueryOperations> createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'notes');
+      return query.addPropertyName(r'createdAt');
     });
   }
 
-  QueryBuilder<ActionLog, DateTime, QQueryOperations> timestampProperty() {
+  QueryBuilder<ActionLog, String?, QQueryOperations> detailJsonProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'timestamp');
+      return query.addPropertyName(r'detailJson');
+    });
+  }
+
+  QueryBuilder<ActionLog, String?, QQueryOperations> entityRemoteIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'entityRemoteId');
+    });
+  }
+
+  QueryBuilder<ActionLog, String, QQueryOperations> entityTypeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'entityType');
     });
   }
 }
