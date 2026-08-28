@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# Cursor IDE / project brain (confidential — do not push)
+.cursor/
+
 # IntelliJ related
 *.iml
 *.ipr
