@@ -1,10 +1,8 @@
 # Flows — Alu Walla
 
-Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready` → `story-locked` → `build-ready`.
+Canonical journeys. Status ladder: `draft` → `persona-ready` → `story-locked` → `build-ready`.
 
-**Locked product shape:** one app, two roles — **Provider** (chat: “Admin”) and **Stall owner**. Provider → N stalls; each stall has one fixed supplier. Offline-first Isar; remote SoR required (Supabase provisional). Digital trail replaces WhatsApp/calls.
-
-**Commercial (human direction):** Platform operator provisions Provider accounts on software sale. Stalls self-register, get a **15-day trial**, then are asked to pay.
+**End-to-end:** Operator sells yearly bundle via **web portal** → supplier logs in (change temp password) → manages inventory + N stalls (limited info) + dispatch → stall self-registers (trial) → orders potato types → tracks → approves receipt → manages finances.
 
 ---
 
@@ -12,71 +10,106 @@ Canonical journeys for the phone app. Status ladder: `draft` → `persona-ready`
 
 | ID | Journey | Primary persona | Status |
 |----|---------|-----------------|--------|
-| J0 | Auth, provisioning & stall trial gate | Platform operator, Provider, Stall | `persona-ready` |
-| J1 | Provider inventory (kg on hand) | Provider | `persona-ready` |
-| J2 | Network — add / link stall | Provider, Stall | `persona-ready` |
-| J3 | Stall order (kg from supplier) | Stall | `persona-ready` |
-| J4 | Provider fulfill / ship order | Provider | `draft` |
-| J5 | Stall receive / confirm delivery | Stall | `draft` |
-| J6 | Notifications & order trail | Both | `draft` |
-| J7 | Account block / archive (governance) | Provider | `draft` |
+| J0 | Auth, provisioning, trial & pay gates | Operator, Provider, Stall | `persona-ready` |
+| J1 | Provider inventory (types + kg) | Provider | `persona-ready` |
+| J2 | Network — link stall (limited PII) | Provider, Stall | `persona-ready` |
+| J3 | Stall order (potato types, offline queue) | Stall | `persona-ready` |
+| J4 | Provider fulfill / dispatch | Provider | `persona-ready` |
+| J5 | Stall approve goods received (+ dispatch penalty) | Stall, Provider | `persona-ready` |
+| J6 | Order tracking & status trail | Both | `persona-ready` |
+| J7 | Account block / archive | Provider, Operator | `draft` |
 | J8 | Sync health & conflict visibility | Both | `draft` |
-| J9 | Stall paywall / subscription (detail) | Stall, Platform operator | `draft` |
+| J9 | Paywall — Stall trial end & Provider renewal | Stall, Operator | `persona-ready` |
+| J10 | Stall finances | Stall | `draft` |
 
 ---
 
-## J0 — Auth, provisioning & stall trial gate
+## J0 — Auth, provisioning, trial & pay gates
 
-**Goal:** Correct people get accounts the right way; email + password sign-in lands on Provider or Stall home; trial/paywall gates Stall access after 15 days.
+**Goal:** Operator sets up supplier on web; supplier changes temp password; stall self-registers with trial; unpaid stall read-only.
 
-**Happy path (sketch):**
-1. **Provider:** Platform operator creates Provider account at software sale → Provider signs in with email + password → Provider home. No Provider self-signup in the app.
-2. **Stall:** Stall self-registers with email + password → **15-day trial** starts → Stall home. After trial, Stall is asked to pay before continuing full use.
+**Happy path:**
+1. Operator sells **yearly bundle** → creates org in **web portal** → email + **temp password**
+2. Provider first login → **forced password change** → Provider home
+3. Stall self-registers → **15-day trial** → Stall home
+4. After trial without payment → **read-only** (local cache read, no writes)
 
-**Failure notes:** Wrong credentials; empty/malformed email; blocked account; Provider attempting self-signup; Stall trial expired without payment.
+**Failure:** Bad credentials; blocked; Provider self-signup attempt; year lapsed (Provider); trial expired (Stall).
 
-**Deferred:** Google / Facebook login; full payment-provider UX depth (see J9 draft).
-
-**Status:** `persona-ready` — acceptance stories in `STORIES.md` (human review in progress).
+**Status:** `persona-ready` — `STORIES.md` J0 + operator stories.
 
 ---
 
 ## J1 — Provider inventory
 
-**Goal:** Provider records and sees potato (produce) kg available to supply stalls.
+**Goal:** Supplier sees **total inventory** — potato types and kg on hand — synced offline-first.
 
-**Happy path (sketch):** Provider home → inventory → set / adjust kg → persisted locally and synced to SoR when online.
-
-**Failure notes:** Invalid / non-positive kg; sync deferred when offline (local write still succeeds).
-
-**Status:** `persona-ready` — acceptance stories in `STORIES.md`.
+**Status:** `persona-ready`
 
 ---
 
-## J2 — Network — add / link stall
+## J2 — Network (invite code, anti-bypass)
 
-**Goal:** Link a stall to its fixed Provider via **invite code** (default locked for stories).
+**Goal:** Link stall to supplier. Provider sees **N stalls needing delivery** with **names/areas only** — no contact details for bypass.
 
-**Happy path (sketch):** Provider generates / shares invite code → stall enters code and joins **or** Provider enters stall’s code to add them → stall’s supplier is set to that Provider.
-
-**Failure notes:** Invalid / expired code; stall already linked to another supplier; role mismatch.
-
-**Status:** `persona-ready` — acceptance stories in `STORIES.md`.
+**Status:** `persona-ready`
 
 ---
 
-## J3 — Stall order (kg)
+## J3 — Stall order
 
-**Goal:** Stall requests kg from its fixed supplier; works offline via queue then sync.
+**Goal:** Stall sees **orderable potato types** only → tap Order → offline queue when needed.
 
-**Happy path (sketch):** Stall (linked) → order → enter kg → confirm → order appears in trail; if offline, queued locally and synced when online.
-
-**Failure notes:** No linked supplier; invalid kg; queue visible until sync succeeds.
-
-**Status:** `persona-ready` — acceptance stories in `STORIES.md`.
+**Status:** `persona-ready`
 
 ---
 
-## J4–J9 — Later (draft)
+## J4 — Provider fulfill / dispatch
 
-Fulfillment, receive, notifications/trail depth, governance, sync-health UX, and Stall paywall/subscription depth (J9) stay draft until J0–J3 stories are reviewed and ARCH is locked. Do not expand into build without human go-ahead.
+**Goal:** Supplier sees incoming orders, dispatch queue, marks dispatched/delivered.
+
+**Status:** `persona-ready`
+
+---
+
+## J5 — Stall approve goods received
+
+**Goal:** Stall **approves goods received** against dispatch. If not approved → **dispatch penalized** (rule TBD).
+
+**Status:** `persona-ready`
+
+---
+
+## J6 — Order tracking
+
+**Goal:** Stall (and Provider) see status: placed → dispatched → delivered → pending approval → complete.
+
+**Status:** `persona-ready`
+
+---
+
+## J9 — Paywall
+
+**Goal:** Stall pays after trial (JazzCash/EasyPaisa/bank — detail TBD). Provider renews after bundled year.
+
+**Status:** `persona-ready`
+
+---
+
+## J10 — Stall finances (draft)
+
+**Goal:** Separate screen for stall cash flow / reconciliation.
+
+**Status:** `draft`
+
+---
+
+## J7–J8 — Later
+
+Governance and sync-health UX — draft until J0–J6 locked.
+
+---
+
+## Cross-cutting: no in-app communication
+
+Stall ↔ Provider: **no chat, calls, or messaging**. WhatsApp/phone stays outside. App value = inventory, orders, tracking, receipt approval.

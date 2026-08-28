@@ -1,49 +1,53 @@
 # Requirements — Alu Walla
 
-Living checklist. Locked product facts must not be contradicted by agents. Tick only when evidence exists in brain or CLIENT.
+Living checklist. Locked product facts must not be contradicted by agents.
 
 ---
 
 ## Product locks (do not reopen without human)
 
-- [x] One phone app (Play / App Store), not separate binaries per role
-- [x] Two roles: **Provider** (chat “Admin”) and **Stall owner**
-- [x] Provider → N stalls; each stall has exactly one fixed supplier
-- [x] Offline-first local store (**Isar**); remote system of record required
-- [x] Remote SoR provisional: **Supabase** (Profile not locked — see DECISIONS)
-- [x] Digital order/inventory trail replaces WhatsApp / calls for restock
-- [x] Journey map J0–J9 in `FLOWS.md` (J0–J3 prioritized for D0 stories; J9 paywall draft)
-- [x] **Platform operator** provisions Provider accounts on software sale (Providers do not self-register)
-- [x] Stalls **self-register**; **15-day trial** then asked to pay
+- [x] One customer phone app — Provider + Stall roles only
+- [x] **Operator web portal** — yearly bundle sale, org create, temp password (not in mobile app)
+- [x] Provider: operator-provisioned; **forced password change** on first login; **year bundled at sale**
+- [x] Provider: **staff members free**; **no Stall staff members**
+- [x] Stall: **self-register**; **15-day trial**; then pay for write access
+- [x] Stall unpaid: **read-only** — read cached device data only; **no writes**
+- [x] **No in-app communication** Stall ↔ Provider
+- [x] Provider sees **limited stall PII** (anti-bypass)
+- [x] Offline-first Isar + remote SoR (Supabase provisional)
+- [x] Journeys J0–J10 in `FLOWS.md`
+- [x] Order flow: order → track → approve receipt → dispatch penalty if not approved
+- [x] Stall **finances screen** (J10 draft)
 
 ---
 
 ## Discovery D0
 
-- [x] Capture client / product intent (CLIENT.md)
-- [x] Draft journeys J0–J8 (FLOWS.md)
-- [x] **Write acceptance stories for J0–J3** (STORIES.md) — agent draft; human review
-- [ ] Human accept J0–J3 stories (promote journeys toward `story-locked`)
-- [ ] Architecture Profile lock (DECISIONS.md — proposal ready, awaiting lock)
-- [ ] Stories for J4–J9 when prioritized
+- [x] Client intent (CLIENT.md)
+- [x] Journeys J0–J10 drafted (FLOWS.md)
+- [x] Acceptance stories J0–J6, J9 drafted (STORIES.md)
+- [ ] Human accept J0–J6 + J9 → `story-locked`
+- [ ] Architecture Profile lock (DECISIONS.md)
+- [ ] J7–J8, J10 detail when prioritized
 
 ---
 
-## Story defaults recorded
+## Story defaults
 
-- [x] J2 linking = **invite code** (Provider shares; Stall joins **or** Provider adds via code)
-- [x] J3 = **offline queue then sync** when online
-- [x] J0 = **email + password** (both roles); Google / Facebook deferred
-- [x] Provider accounts = **operator-provisioned on sale** only
-- [x] Stall accounts = **self-register** + **15-day trial** then paywall
+- [x] J0: email + password; temp password; trial; read-only gate
+- [x] J2: invite code; limited stall PII
+- [x] J3: offline queue then sync
+- [x] J5: stall approves goods received; dispatch penalty (rule TBD)
+- [x] J9: JazzCash/EasyPaisa/bank TBD; Provider year renewal
 
 ---
 
-## Explicit non-goals (this discovery track)
+## Explicit non-goals (discovery)
 
-- [x] No Flutter feature CRUD from D0 story drafting
-- [x] No inventing farm / multi-DC roles beyond locked two-role app (legacy README is historical)
-- [x] No marking Architecture Profile locked without human
-- [x] No Google / Facebook (social) auth in J0 / first build — deferred to later stages
-- [x] No Provider self-serve signup — Providers created only by platform operator at sale
-- [x] No inventing payment processor or Stall price amounts in D0 without human
+- [x] No Google/Facebook auth in v1
+- [x] No Provider self-signup
+- [x] No in-app super-admin in customer mobile app v1
+- [x] No in-app Stall↔Provider chat
+- [x] No payment amounts or processor locked without human
+- [x] No Flutter CRUD until story + ARCH lock
+- [x] Legacy README multi-role (farmer/admin) is historical — build Provider + Stall shape

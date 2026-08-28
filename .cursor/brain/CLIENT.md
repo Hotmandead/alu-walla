@@ -1,12 +1,11 @@
 # Client / evidence — Alu Walla
 
-Short log of discovery evidence. Prefer dated rows; no secrets.
-
 | Date (UTC) | Source | Evidence |
 |------------|--------|----------|
-| 2026-08-27 | Product chat / prior discovery locks | One app; Provider + Stall; Provider→N stalls; fixed supplier; offline Isar + remote SoR; digital trail vs WhatsApp |
-| 2026-08-27 | Agent (D0 stories pass) | Acceptance stories drafted for J0–J3 in STORIES.md; journeys marked persona-ready; ARCH proposal written in DECISIONS.md — **awaiting human review / lock** |
-| 2026-08-27 | Human (J0 review) | Auth simplified: **email + password only**; Google / Facebook left for later stages. J0 stories rewritten accordingly |
-| 2026-08-27 | Human (J0 commercial) | Product owner holds privilege to **set up Provider accounts on software sale**. Stalls **self-register**, **15-day trial**, then asked to pay. App roles remain Provider + Stall; operator is a privileged provisioning persona |
+| 2026-08-27 | Discovery | One app; Provider + Stall; offline Isar; digital trail |
+| 2026-08-27 | Human J0 | Email + password only; Google/Facebook deferred |
+| 2026-08-27 | Human commercial | Operator provisions Provider on sale; Stall 15-day trial |
+| 2026-08-28 | Human commercial lock | Provider **year bundled at sale**; Provider **staff members free** only; Stall unpaid **read-only** (no writes); **no in-app comms** |
+| 2026-08-28 | Human journey | Operator **web portal** → temp password → supplier **must change password** → inventory + N stalls (**limited PII**) → stall self-register → order potato types → track → **approve receipt** → dispatch penalty; stall **finances** screen |
 
-Reviewers: open `STORIES.md` (esp. J0) + Architecture section of `DECISIONS.md` before promoting journeys or starting Flutter CRUD.
+Reviewers: `STORIES.md` + `DECISIONS.md` before B0 build.
