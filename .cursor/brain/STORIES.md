@@ -8,18 +8,20 @@ Acceptance stories for journeys in `FLOWS.md`. Format: As a / I need / So that +
 
 ## Build gate
 
-| Journey | Stories | Build allowed? |
-|---------|---------|----------------|
-| J0 Auth / provision / gates | S0.1–S0.15, S-OP.1–S-OP.3 | No — human review + ARCH lock |
-| J1 Inventory | S1.1–S1.5 | No — same |
-| J2 Network | S2.1–S2.6 | No — same |
-| J3 Order | S3.1–S3.6 | No — same |
-| J4 Dispatch | S4.1–S4.3 | No — same |
-| J5 Receive / penalty | S5.1–S5.3 | No — same |
-| J6 Tracking | S6.1–S6.2 | No — same |
-| J9 Paywall | S9.1–S9.3 | No — same |
-| J10 Finances | Draft only | No |
-| J7–J8 | Not yet | No |
+| Journey | Stories | Status | Build allowed? |
+|---------|---------|--------|----------------|
+| J0 Auth / provision / gates | S0.1–S0.13, S-OP.1–S-OP.3 | `story-locked` | No — **ARCH Profile still unlocked** |
+| J1 Inventory | S1.1–S1.5 | `story-locked` | No — same |
+| J2 Network | S2.1–S2.6 | `story-locked` | No — same |
+| J3 Order | S3.1–S3.6 | `story-locked` | No — same |
+| J4 Dispatch | S4.1–S4.3 | `story-locked` | No — same |
+| J5 Receive / penalty | S5.1–S5.3 | `story-locked` | No — same (penalty rule TBD) |
+| J6 Tracking | S6.1–S6.2 | `story-locked` | No — same |
+| J9 Paywall | S9.1–S9.3 | `story-locked` | No — same (payment rails TBD) |
+| J10 Finances | Draft only | `draft` | No |
+| J7–J8 | Not yet | `draft` | No |
+
+**Gate rule:** Stories for J0–J6 + J9 are human-accepted. Flutter CRUD still blocked until Architecture Profile is locked in `DECISIONS.md`.
 
 ---
 

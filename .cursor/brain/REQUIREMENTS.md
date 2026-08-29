@@ -26,7 +26,7 @@ Living checklist. Locked product facts must not be contradicted by agents.
 - [x] Client intent (CLIENT.md)
 - [x] Journeys J0–J10 drafted (FLOWS.md)
 - [x] Acceptance stories J0–J6, J9 drafted (STORIES.md)
-- [ ] Human accept J0–J6 + J9 → `story-locked`
+- [x] Human accept J0–J6 + J9 → **`story-locked`** (2026-08-29)
 - [ ] Architecture Profile lock (DECISIONS.md)
 - [ ] J7–J8, J10 detail when prioritized
 
